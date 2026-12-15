@@ -705,8 +705,8 @@
     .cal-card.is-done:hover, .cal-card.is-done:focus-within { opacity: 1; }
 
     .cal-card.is-overdue {
-      border: 1.5px solid var(--red);
-      background: #fff9fa;
+      border-color: var(--red);
+      box-shadow: 0 0 0 1px rgba(229, 77, 99, 0.22);
     }
 
     .cal-card.is-ad {
@@ -748,27 +748,87 @@
     }
     .fmt-ad { background: #ffe4c4; color: var(--orange-deep); }
 
-    .stage-pill {
+    .tool-badge {
       display: inline-flex;
       align-items: center;
       gap: 3px;
       font-size: 9.5px;
-      font-weight: 700;
+      font-weight: 800;
       padding: 1.5px 5.5px;
+      border-radius: 5px;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      letter-spacing: -0.01em;
+    }
+    .tool-badge .t-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .tool-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 7px 12px;
+      margin-top: -6px;
+      margin-bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+    }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
       border-radius: 999px;
       line-height: 1.3;
       white-space: nowrap;
-      background: #ffffff;
-      border: 1px solid var(--border-strong);
-      color: var(--text-sub);
+      background: var(--stg-bg, #ffffff);
+      border: 1.25px solid var(--stg-bd, var(--border-strong));
+      color: var(--stg-fg, var(--text-sub));
     }
     button.stage-pill { cursor: pointer; margin-top: 5px; }
-    button.stage-pill:hover { border-color: var(--accent); }
+    button.stage-pill:hover { filter: brightness(0.96); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
     .stage-pill .s-dot {
-      background: var(--accent);
+      background: var(--stg-dot, var(--accent));
       width: 7px;
       height: 7px;
       border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .choice-pill[data-stage="수정"].active {
+      background: #fef08a;
+      border-color: #d97706;
+      color: #78350f;
+      box-shadow: 0 0 0 1px #d97706 inset;
+    }
+    .choice-pill[data-stage="기획"].active {
+      background: #f5f3ff;
+      border-color: #8b5cf6;
+      color: #6d28d9;
+      box-shadow: 0 0 0 1px #8b5cf6 inset;
+    }
+    .choice-pill[data-stage="제작"].active {
+      background: #fff1ec;
+      border-color: #f4511e;
+      color: #c23b10;
+      box-shadow: 0 0 0 1px #f4511e inset;
+    }
+    .choice-pill[data-stage="완성"].active {
+      background: #edfbf3;
+      border-color: #2ca46c;
+      color: #166534;
+      box-shadow: 0 0 0 1px #2ca46c inset;
     }
 
     .repeat-tag {
@@ -1700,7 +1760,7 @@
       <div class="kpi-card kpi-done">
         <div class="kpi-meta">
           <span class="kpi-label">작업 완료</span>
-          <span class="kpi-sub">최종본 기준</span>
+          <span class="kpi-sub">직접 완료 체크</span>
         </div>
         <span class="kpi-value" id="kpiDoneCount">0</span>
       </div>
@@ -1737,6 +1797,8 @@
 
           <!-- Month Format Summary Strip -->
           <div id="monthSummary" class="month-summary" aria-label="포맷별 월간 요약"></div>
+          <!-- Tool Filter Strip -->
+          <div id="toolSummary" class="tool-summary" aria-label="AI 도구별 필터"></div>
 
           <!-- Weekday Headers -->
           <div id="weekdayRow" class="weekday-row"></div>
@@ -1933,6 +1995,16 @@
           <span class="field-label">진행 단계</span>
           <div id="detailStagePills" class="pill-group"></div>
         </div>
+        <div class="field">
+          <label class="field-label" for="detailTool">AI 도구 <span class="field-opt">자동 연동 출처</span></label>
+          <select id="detailTool" class="select">
+            <option value="">직접 등록</option>
+            <option value="Claude">Claude</option>
+            <option value="Aside">Aside</option>
+            <option value="Antigravity">Antigravity</option>
+            <option value="ChatGPT">ChatGPT</option>
+          </select>
+        </div>
         <div class="field-row-2">
           <div class="field">
             <label class="field-label" for="detailStart">작업 시작</label>
@@ -2051,12 +2123,18 @@
     ];
 
     const STAGES = [
-      { key: "기획", color: "#8b5cf6" },
-      { key: "제작", color: "#f4511e" },
-      { key: "수정", color: "#eab308" },
-      { key: "완성", color: "#2ca46c" },
+      { key: "기획", color: "#8b5cf6", bg: "#f5f3ff", border: "#c4b5fd", fg: "#6d28d9" },
+      { key: "제작", color: "#f4511e", bg: "#fff1ec", border: "#fca88d", fg: "#c23b10" },
+      { key: "수정", color: "#d97706", bg: "#fef08a", border: "#d97706", fg: "#78350f" },
+      { key: "완성", color: "#2ca46c", bg: "#edfbf3", border: "#86d9b0", fg: "#166534" },
     ];
-    const DONE_STAGE = "완성"; // 완성 단계 = 작업 완료
+    const TOOLS = [
+      { key: "Claude", color: "#c25934", bg: "#fdf0eb", border: "#efb8a3" },
+      { key: "Aside", color: "#0f766e", bg: "#e8faf8", border: "#99e2db" },
+      { key: "Antigravity", color: "#4f46e5", bg: "#eef0ff", border: "#b9c0fa" },
+      { key: "ChatGPT", color: "#0d8a55", bg: "#e9f9f1", border: "#9be0be" },
+    ];
+    const DONE_STAGE = "완성"; // 직접 완료 체크 시에만 완성
     const OLD_STAGES = { "수정·검수": "수정", "최종본": "완성" };
 
     document.head.appendChild(document.createElement("style")).textContent =
@@ -2169,9 +2247,25 @@
       return `${a === z ? a : `${a} → ${z}`} · ${days}일`;
     }
 
+    function getStageInfo(key) {
+      return STAGES.find((s) => s.key === key) || STAGES[0];
+    }
+
+    function getToolInfo(key) {
+      return TOOLS.find((t) => t.key === key) || null;
+    }
+
+    function toolBadgeHtml(tool) {
+      const t = getToolInfo(tool);
+      if (!t) return "";
+      return `<span class="tool-badge" style="background:${t.bg};color:${t.color};border-color:${t.border}"><span class="t-dot" style="background:${t.color}"></span>${escapeHtml(t.key)}</span>`;
+    }
+
     function stagePillHtml(p, tag) {
+      const st = getStageInfo(p.stage);
       const attr = tag === "button" ? ` type="button" title="클릭해서 진행 단계 변경"` : "";
-      return `<${tag}${attr} class="stage-pill"><span class="s-dot" style="background:${STAGES.find((s) => s.key === p.stage).color}"></span>${escapeHtml(p.stage)}</${tag}>`;
+      const style = `--stg-dot:${st.color};--stg-bg:${st.bg};--stg-bd:${st.border};--stg-fg:${st.fg}`;
+      return `<${tag}${attr} class="stage-pill" style="${style}"><span class="s-dot"></span>${escapeHtml(p.stage)}</${tag}>`;
     }
 
     function workTimeHtml(p) {
@@ -2183,10 +2277,12 @@
     const state = {
       plans: [],
       ads: [],
+      dismissedIds: [],
       viewMode: "month", // "month" | "week"
       cursorDate: new Date(),
       rescheduleOpen: false,
       activeFormatFilter: null, // null or format string or "__AD__"
+      activeToolFilter: null, // null or tool key or "__MANUAL__"
       selectedStage: "기획",
       draftChecklist: [],
       detailStage: "기획",
@@ -2250,7 +2346,15 @@
     const sync = { savedAt: "", base: { gh: "", file: "" } };
 
     function currentDoc() {
-      return { version: 2, name: state.serviceName, owner: state.ownerName, savedAt: sync.savedAt, plans: state.plans, ads: state.ads };
+      return {
+        version: 2,
+        name: state.serviceName,
+        owner: state.ownerName,
+        savedAt: sync.savedAt,
+        plans: state.plans,
+        ads: state.ads,
+        dismissedIds: state.dismissedIds,
+      };
     }
 
     function writeCache() {
@@ -2280,6 +2384,7 @@
     function adoptDoc(d) {
       state.plans = d.plans.map(normalizePlan);
       state.ads = d.ads.map(normalizeAd);
+      state.dismissedIds = Array.isArray(d.dismissedIds) ? d.dismissedIds.map(String) : [];
       state.ownerName = String(d.owner || CONFIG.OWNER);
       state.serviceName = String(d.name || CONFIG.SERVICE_NAME);
       sync.savedAt = d.savedAt;
@@ -2323,6 +2428,7 @@
         basis: String(p.basis || ""),
         finalFile: String(p.finalFile || ""),
         folder: String(p.folder || ""),
+        tool: String(p.tool || ""),
         createdAt: p.createdAt || Date.now(),
       };
     }
@@ -2404,10 +2510,73 @@
     function renderAll() {
       renderKPI();
       renderMonthSummary();
+      renderToolSummary();
       renderCalendar();
       renderReschedulePanel();
       renderThisWeek();
       renderAdList();
+    }
+
+    function matchesToolFilter(plan) {
+      if (!state.activeToolFilter) return true;
+      if (state.activeToolFilter === "__MANUAL__") return !plan.tool;
+      return plan.tool === state.activeToolFilter;
+    }
+
+    function renderToolSummary() {
+      const { ym } = getViewedYearMonth();
+      const monthPlans = state.plans.filter((p) => p.date.startsWith(ym));
+      const counts = {};
+      TOOLS.forEach((t) => (counts[t.key] = 0));
+      let manualCnt = 0;
+      monthPlans.forEach((p) => {
+        if (p.tool && Object.prototype.hasOwnProperty.call(counts, p.tool)) counts[p.tool]++;
+        else manualCnt++;
+      });
+
+      const el = document.getElementById("toolSummary");
+      const chips = TOOLS.map((t) => {
+        const active = state.activeToolFilter === t.key ? "active" : "";
+        return `
+          <button type="button" class="summary-chip ${active}" data-tool="${escapeHtml(t.key)}" title="${escapeHtml(t.key)} 세션만 보기">
+            <span class="dot" style="background:${t.color}"></span>
+            ${escapeHtml(t.key)} <strong>${counts[t.key] || 0}</strong>
+          </button>
+        `;
+      }).join("");
+
+      const manualActive = state.activeToolFilter === "__MANUAL__" ? "active" : "";
+      const manualChip = manualCnt > 0
+        ? `<button type="button" class="summary-chip ${manualActive}" data-tool="__MANUAL__" title="직접 등록한 작업만 보기">
+             <span class="dot" style="background:var(--accent)"></span>
+             직접 등록 <strong>${manualCnt}</strong>
+           </button>`
+        : "";
+
+      const resetBtn = state.activeToolFilter
+        ? `<button type="button" class="summary-chip" data-tool="__ALL__">도구 전체</button>`
+        : "";
+
+      el.innerHTML = `
+        <div class="summary-left">
+          <span class="summary-heading">연동 도구</span>
+          <div class="summary-chips">
+            ${chips}
+            ${manualChip}
+            ${resetBtn}
+          </div>
+        </div>
+      `;
+
+      el.querySelectorAll(".summary-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.tool;
+          if (val === "__ALL__" || state.activeToolFilter === val) state.activeToolFilter = null;
+          else state.activeToolFilter = val;
+          renderToolSummary();
+          renderCalendar();
+        });
+      });
     }
 
     /* 1. KPI Strip */
@@ -2578,6 +2747,7 @@
       state.plans.forEach((p) => {
         if (state.activeFormatFilter === "__AD__") return;
         if (state.activeFormatFilter && p.format !== state.activeFormatFilter) return;
+        if (!matchesToolFilter(p)) return;
         (plansByDate[p.date] ||= []).push(p);
       });
 
@@ -2723,6 +2893,7 @@
         <div class="card-top">
           <div class="badge-row">
             <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(plan.format)}</span>
+            ${toolBadgeHtml(plan.tool)}
           </div>
           ${plan.repeatGroupId ? `<span class="repeat-tag" title="반복 일정 (${escapeHtml(plan.repeatLabel || "반복")})">↻</span>` : ""}
         </div>
@@ -2885,6 +3056,7 @@
             <div class="reschedule-meta">
               <span>${formatKoreanDateWithDow(p.date)}</span>
               <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(p.format)}</span>
+              ${toolBadgeHtml(p.tool)}
               ${stagePillHtml(p, "span")}
             </div>
             <div class="card-title">${escapeHtml(p.title)}</div>
@@ -2972,6 +3144,7 @@
               <div class="tw-meta">
                 <span>${formatKoreanDateWithDow(date)}${isToday ? " · 오늘" : ""}</span>
                 <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(item.format)}</span>
+                ${toolBadgeHtml(item.tool)}
                 ${stagePillHtml(item, "span")}
               </div>
               <div class="tw-title">${escapeHtml(item.title)}</div>
@@ -3121,6 +3294,9 @@
               label: "삭제하기",
               className: "btn-modal-danger",
               onClick: () => {
+                if (String(id).startsWith("sess_") || String(id).startsWith("hist_") || String(id).startsWith("jih_")) {
+                  if (!state.dismissedIds.includes(id)) state.dismissedIds.push(id);
+                }
                 state.plans = state.plans.filter((p) => p.id !== id);
                 savePlans();
                 closeDetailModal();
@@ -3400,12 +3576,14 @@
       document.getElementById("detailTitle").value = plan.title;
       document.getElementById("detailDate").value = plan.date;
       document.getElementById("detailFormat").value = plan.format;
+      document.getElementById("detailTool").value = plan.tool || "";
       document.getElementById("detailMemo").value = plan.memo;
       document.getElementById("detailStart").value = plan.startAt;
       document.getElementById("detailEnd").value = plan.endAt;
       document.getElementById("detailDoneBtn").textContent = plan.done ? "완료 취소" : "작업 완료";
       document.getElementById("detailRecord").innerHTML = [
-        plan.finalFile && `최종본 파일: ${escapeHtml(plan.finalFile)}`,
+        plan.basis && `기록 출처: ${escapeHtml(plan.basis)}`,
+        plan.finalFile && `관련 파일: ${escapeHtml(plan.finalFile)}`,
         plan.folder && `작업 폴더: ${escapeHtml(plan.folder)}`,
       ].filter(Boolean).join("<br />");
       document.getElementById("detailClInput").value = "";
@@ -3506,6 +3684,7 @@
       plan.title = title;
       plan.date = date;
       plan.format = document.getElementById("detailFormat").value;
+      plan.tool = document.getElementById("detailTool").value;
       plan.stage = state.detailStage;
       plan.done = plan.stage === DONE_STAGE;
       plan.memo = document.getElementById("detailMemo").value.trim();
@@ -3904,14 +4083,23 @@
             ctx.fillStyle = fmtSt.fg;
             ctx.fillText(p.format, x + 18, cy + 17);
 
-            // Stage pill
+            // Stage pill (tinted with stage color)
             {
-              const stgW = ctx.measureText(p.stage).width + 12;
-              drawRoundRect(ctx, x + 17 + fmtW, cy + 6, stgW, 15, 7);
-              ctx.fillStyle = "#ffffff";
+              const stInfo = getStageInfo(p.stage);
+              const stgW = ctx.measureText(p.stage).width + 20;
+              const sx = x + 17 + fmtW;
+              drawRoundRect(ctx, sx, cy + 6, stgW, 15, 7);
+              ctx.fillStyle = stInfo.bg;
               ctx.fill();
-              ctx.fillStyle = "#6f5d65";
-              ctx.fillText(p.stage, x + 23 + fmtW, cy + 17);
+              ctx.lineWidth = 1;
+              ctx.strokeStyle = stInfo.border;
+              ctx.stroke();
+              ctx.fillStyle = stInfo.color;
+              ctx.beginPath();
+              ctx.arc(sx + 7, cy + 13.5, 3, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = stInfo.fg;
+              ctx.fillText(p.stage, sx + 13, cy + 17);
             }
 
             // Title
