@@ -701,14 +701,6 @@
       transform: scale(0.97);
     }
 
-    .cal-card.is-done {
-      background: var(--green-soft);
-      border-color: var(--green-border);
-    }
-    .cal-card.is-done .card-title {
-      color: var(--green-deep);
-    }
-
     .cal-card.is-overdue {
       border: 1.5px solid var(--red);
       background: #fff9fa;
@@ -841,8 +833,6 @@
       font-variant-numeric: tabular-nums;
       word-break: keep-all;
     }
-    .card-time span { white-space: nowrap; }
-    .card-time strong { color: var(--text); font-weight: 700; }
 
     .sync-bar { display: flex; gap: 6px; flex-wrap: wrap; }
     .sync-chip {
@@ -922,16 +912,6 @@
       border-color: var(--green-border);
       color: var(--green-deep);
     }
-    .cal-card.is-done .btn-card-done {
-      background: #ffffff;
-      border-color: var(--green-border);
-      color: var(--green-deep);
-    }
-    .cal-card.is-done .btn-card-done:hover {
-      background: var(--surface-muted);
-      color: var(--text-sub);
-    }
-
     .btn-card-del {
       width: 22px;
       height: 22px;
@@ -1125,11 +1105,7 @@
       border-color: var(--orange-border);
       background: var(--orange-soft);
     }
-    .tw-item.tw-done {
-      opacity: 0.62;
-      background: var(--green-soft);
-      border-color: var(--green-border);
-    }
+    .tw-item.tw-done { opacity: 0.75; }
 
     .tw-left {
       display: flex;
@@ -1955,13 +1931,11 @@
             <input type="datetime-local" id="detailStart" class="input" />
           </div>
           <div class="field">
-            <label class="field-label" for="detailEnd">최종본 저장</label>
+            <label class="field-label" for="detailEnd">최종본</label>
             <input type="datetime-local" id="detailEnd" class="input" />
           </div>
         </div>
         <div class="field">
-          <label class="field-label" for="detailMin">작업 시간(분) <span class="field-opt">비우면 측정 불가로 표시</span></label>
-          <input type="number" id="detailMin" class="input" min="0" step="1" inputmode="numeric" />
           <div id="detailRecord" class="record-info"></div>
         </div>
         <div class="field">
@@ -1977,7 +1951,10 @@
           <div id="detailClList" class="detail-cl-list"></div>
         </div>
         <div class="modal-actions" style="justify-content: space-between;">
-          <button type="button" id="detailDeleteBtn" class="btn-modal-danger">삭제</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="detailDeleteBtn" class="btn-modal-danger">삭제</button>
+            <button type="button" id="detailDoneBtn" class="btn-modal-cancel">작업 완료</button>
+          </div>
           <div style="display:flex; gap:8px;">
             <button type="button" id="detailCancelBtn" class="btn-modal-cancel">닫기</button>
             <button type="submit" class="btn-modal-primary">저장하기</button>
@@ -2073,7 +2050,7 @@
     ];
 
     document.head.appendChild(document.createElement("style")).textContent =
-      FORMAT_COLORS.map((c, i) => `.fmt-t${i}{background:${c[1]};color:${c[2]}}`).join("") +
+      FORMAT_COLORS.map((c, i) => `.fmt-t${i}{background:${c[1]};color:${c[2]}}.type-t${i}{background:${c[1]};border-color:${c[0]}55;border-left:3px solid ${c[0]}}.type-t${i} .fmt-badge{background:#fff}`).join("") +
       STAGES.map((s) => `.stage-${CSS.escape(s.key)}{background:${s.bg};color:${s.fg}}.stage-${CSS.escape(s.key)} .s-dot{background:${s.color}}`).join("");
 
     const STORAGE_KEYS = { CACHE: "work-calendar-cache-v2", TOKEN: "work-calendar-gh-token" };
@@ -2163,36 +2140,29 @@
       return { cls: `fmt-t${n}`, dot, bg, fg };
     }
 
-    /* ── 작업 시간 표시 ── */
-    function formatMinutes(min) {
-      const h = Math.floor(min / 60);
-      const m = min % 60;
-      return `약 ${[h ? `${h}시간` : "", m || !h ? `${m}분` : ""].filter(Boolean).join(" ")}`;
-    }
-
-    function formatStamp(iso) {
-      const [d, t] = iso.split("T");
-      const [, m, day] = d.split("-").map(Number);
-      return `${m}/${day} ${t.slice(0, 5)}`;
+    /* ── 소요 기간 표시 ── */
+    function formatHalf(iso, withDate) {
+      const [, m, d] = iso.slice(0, 10).split("-").map(Number);
+      return `${withDate ? `${m}/${d} ` : ""}${Number(iso.slice(11, 13)) < 12 ? "오전" : "오후"}`;
     }
 
     function spanDays(a, b) {
       return Math.round((parseYMD(b.slice(0, 10)) - parseYMD(a.slice(0, 10))) / 86400000) + 1;
     }
 
-    function workTimeHtml(p) {
-      if (!p.startAt && !p.endAt && p.workMin == null) return "";
-      const range = !p.endAt ? (p.startAt ? `${formatStamp(p.startAt)} 시작` : "")
-        : !p.startAt || p.startAt === p.endAt ? `${formatStamp(p.endAt)} 저장`
-        : `<span>${formatStamp(p.startAt)}</span> <span>→ ${formatStamp(p.endAt)}</span>`;
-      const days = p.startAt && p.endAt ? `${spanDays(p.startAt, p.endAt)}일 · ` : "";
-      const work = p.workMin == null ? "시간 측정 불가" : `작업 <strong>${formatMinutes(p.workMin)}</strong>`;
-      return `<div class="card-time">${range}${range ? "<br />" : ""}${days}${work}</div>`;
+    // 하루: "오전 → 오후 · 1일" / 여러 날: "12/7 오전 → 12/10 오전 · 4일"
+    function workTimeText(p) {
+      if (!p.startAt) return "";
+      if (!p.endAt) return `${formatHalf(p.startAt, true)} 시작`;
+      const days = spanDays(p.startAt, p.endAt);
+      const a = formatHalf(p.startAt, days > 1);
+      const z = formatHalf(p.endAt, days > 1);
+      return `${a === z ? a : `${a} → ${z}`} · ${days}일`;
     }
 
-    function sumMinutes(list) {
-      const total = list.reduce((acc, p) => acc + (p.workMin || 0), 0);
-      return total || !list.length ? formatMinutes(total) : "시간 측정 불가";
+    function workTimeHtml(p) {
+      const t = workTimeText(p);
+      return t && `<div class="card-time">${t}</div>`;
     }
 
     function getStageInfo(stageKey) {
@@ -2436,7 +2406,7 @@
       const donePlans = monthPlans.filter((p) => p.done);
       const overduePlans = monthPlans.filter(isOverduePlan);
 
-      document.getElementById("kpiMonthSub1").textContent = `${m}월 · ${sumMinutes(monthPlans)}`;
+      document.getElementById("kpiMonthSub1").textContent = `${m}월 기준`;
       document.getElementById("kpiPlanCount").textContent = monthPlans.length;
       document.getElementById("kpiAdCount").textContent = monthAds.length;
       document.getElementById("kpiDoneCount").textContent = donePlans.length;
@@ -2501,7 +2471,7 @@
 
       el.innerHTML = `
         <div class="summary-left">
-          <span class="summary-heading">${m}월 한눈에 · 총 ${total}건 · 작업 ${sumMinutes(monthPlans)}</span>
+          <span class="summary-heading">${m}월 한눈에 · 총 ${total}건</span>
           <div class="summary-chips">
             ${chipsHtml}
             ${adChipHtml}
@@ -2687,7 +2657,7 @@
       const card = document.createElement("article");
       card.className = [
         "cal-card",
-        plan.done ? "is-done" : "",
+        `type-${fmtStyle.cls.slice(4)}`,
         overdue ? "is-overdue" : "",
       ]
         .filter(Boolean)
@@ -2740,9 +2710,9 @@
         <div class="card-top">
           <div class="badge-row">
             <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(plan.format)}</span>
-            <button type="button" class="stage-pill stage-${escapeHtml(plan.stage)}" title="클릭해서 진행 단계 변경 (${escapeHtml(plan.stage)})">
+            ${plan.done ? "" : `<button type="button" class="stage-pill stage-${escapeHtml(plan.stage)}" title="클릭해서 진행 단계 변경 (${escapeHtml(plan.stage)})">
               <span class="s-dot"></span>${escapeHtml(plan.stage)}
-            </button>
+            </button>`}
           </div>
           ${plan.repeatGroupId ? `<span class="repeat-tag" title="반복 일정 (${escapeHtml(plan.repeatLabel || "반복")})">↻</span>` : ""}
         </div>
@@ -2752,14 +2722,14 @@
           ${workTimeHtml(plan)}
           ${clHtml}
         </div>
-        <div class="card-actions">
-          <button type="button" class="btn-card-done">${plan.done ? "되돌리기" : "작업 완료"}</button>
+        ${plan.done ? "" : `<div class="card-actions">
+          <button type="button" class="btn-card-done">작업 완료</button>
           <button type="button" class="btn-card-del" aria-label="삭제" title="삭제">×</button>
-        </div>
+        </div>`}
       `;
 
       // Cycle stage on click
-      card.querySelector(".stage-pill").addEventListener("click", (e) => {
+      card.querySelector(".stage-pill")?.addEventListener("click", (e) => {
         e.stopPropagation();
         cyclePlanStage(plan.id);
       });
@@ -2779,13 +2749,13 @@
       });
 
       // Done toggle
-      card.querySelector(".btn-card-done").addEventListener("click", (e) => {
+      card.querySelector(".btn-card-done")?.addEventListener("click", (e) => {
         e.stopPropagation();
         togglePlanDone(plan.id);
       });
 
       // Delete with confirmation
-      card.querySelector(".btn-card-del").addEventListener("click", (e) => {
+      card.querySelector(".btn-card-del")?.addEventListener("click", (e) => {
         e.stopPropagation();
         requestDeletePlan(plan.id);
       });
@@ -2991,12 +2961,13 @@
               <div class="tw-meta">
                 <span>${formatKoreanDateWithDow(date)}${isToday ? " · 오늘" : ""}</span>
                 <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(item.format)}</span>
-                <span class="stage-pill stage-${escapeHtml(item.stage)}"><span class="s-dot"></span>${escapeHtml(item.stage)}</span>
+                ${item.done ? "" : `<span class="stage-pill stage-${escapeHtml(item.stage)}"><span class="s-dot"></span>${escapeHtml(item.stage)}</span>`}
               </div>
               <div class="tw-title">${escapeHtml(item.title)}</div>
             </div>
             <button type="button" class="btn-mini green">${item.done ? "되돌리기" : "완료"}</button>
           `;
+          row.classList.add(`type-${fmtStyle.cls.slice(4)}`);
           row.querySelector(".tw-left").addEventListener("click", () => openDetailModal(item.id));
           row.querySelector("button").addEventListener("click", () => togglePlanDone(item.id));
         } else {
@@ -3419,11 +3390,10 @@
       document.getElementById("detailMemo").value = plan.memo;
       document.getElementById("detailStart").value = plan.startAt;
       document.getElementById("detailEnd").value = plan.endAt;
-      document.getElementById("detailMin").value = plan.workMin ?? "";
+      document.getElementById("detailDoneBtn").textContent = plan.done ? "완료 취소" : "작업 완료";
       document.getElementById("detailRecord").innerHTML = [
         plan.finalFile && `최종본 파일: ${escapeHtml(plan.finalFile)}`,
         plan.folder && `작업 폴더: ${escapeHtml(plan.folder)}`,
-        plan.basis && `시간 근거: ${escapeHtml(plan.basis)} (30분 넘게 빈 시간은 제외한 추정값)`,
       ].filter(Boolean).join("<br />");
       document.getElementById("detailClInput").value = "";
 
@@ -3527,8 +3497,6 @@
       plan.memo = document.getElementById("detailMemo").value.trim();
       plan.startAt = startAt.slice(0, 16);
       plan.endAt = endAt.slice(0, 16);
-      const min = document.getElementById("detailMin").value;
-      plan.workMin = min === "" ? null : Math.max(0, Math.round(Number(min)));
       plan.checklist = state.detailChecklist.map((c) => ({ ...c }));
 
       savePlans();
@@ -3540,6 +3508,11 @@
     document.getElementById("detailDeleteBtn").addEventListener("click", () => {
       const id = document.getElementById("detailId").value;
       requestDeletePlan(id);
+    });
+    document.getElementById("detailDoneBtn").addEventListener("click", () => {
+      const id = document.getElementById("detailId").value;
+      closeDetailModal();
+      togglePlanDone(id);
     });
     document.getElementById("detailCloseBtn").addEventListener("click", closeDetailModal);
     document.getElementById("detailCancelBtn").addEventListener("click", closeDetailModal);
@@ -3903,40 +3876,34 @@
             const stg = getStageInfo(p.stage);
 
             drawRoundRect(ctx, x + 7, cy, colW - 14, cardH, 8);
-            ctx.fillStyle = p.done ? "#edfbf3" : overdue ? "#fff7f8" : "#ffffff";
+            ctx.fillStyle = fmtSt.bg;
             ctx.fill();
             ctx.lineWidth = overdue ? 1.5 : 1;
-            ctx.strokeStyle = p.done ? "#b6e7cd" : overdue ? "#e54d63" : "#f1dfe6";
+            ctx.strokeStyle = overdue ? "#e54d63" : fmtSt.dot + "55";
             ctx.stroke();
 
             // Format pill
             ctx.font = `700 9.5px ${fontStack}`;
             const fmtW = ctx.measureText(p.format).width + 10;
             drawRoundRect(ctx, x + 13, cy + 6, fmtW, 15, 4);
-            ctx.fillStyle = fmtSt.bg;
+            ctx.fillStyle = "#ffffff";
             ctx.fill();
             ctx.fillStyle = fmtSt.fg;
             ctx.fillText(p.format, x + 18, cy + 17);
 
             // Stage pill
-            const stgW = ctx.measureText(p.stage).width + 12;
-            drawRoundRect(ctx, x + 17 + fmtW, cy + 6, stgW, 15, 7);
-            ctx.fillStyle = stg.bg;
-            ctx.fill();
-            ctx.fillStyle = stg.fg;
-            ctx.fillText(p.stage, x + 23 + fmtW, cy + 17);
-
-            if (p.done) {
-              ctx.fillStyle = "#1b7a4e";
-              ctx.font = `700 9.5px ${fontStack}`;
-              ctx.textAlign = "right";
-              ctx.fillText("완료", x + colW - 13, cy + 17);
-              ctx.textAlign = "left";
+            if (!p.done) {
+              const stgW = ctx.measureText(p.stage).width + 12;
+              drawRoundRect(ctx, x + 17 + fmtW, cy + 6, stgW, 15, 7);
+              ctx.fillStyle = stg.bg;
+              ctx.fill();
+              ctx.fillStyle = stg.fg;
+              ctx.fillText(p.stage, x + 23 + fmtW, cy + 17);
             }
 
             // Title
             ctx.font = `700 11.5px ${fontStack}`;
-            ctx.fillStyle = p.done ? "#1b7a4e" : "#2c2226";
+            ctx.fillStyle = "#2c2226";
             ctx.fillText(clipText(ctx, p.title, colW - 28), x + 13, cy + 35);
 
             cy += cardH + cardGap;
