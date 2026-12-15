@@ -2050,7 +2050,12 @@
       ["#8c8187", "#f3f0f2", "#5f555a"],
     ];
 
-    const STAGES = ["기획", "제작", "수정", "완성"].map((key) => ({ key, color: "#f08cae" }));
+    const STAGES = [
+      { key: "기획", color: "#8b5cf6" },
+      { key: "제작", color: "#0ea5e9" },
+      { key: "수정", color: "#eab308" },
+      { key: "완성", color: "#2ca46c" },
+    ];
     const DONE_STAGE = "완성"; // 완성 단계 = 작업 완료
     const OLD_STAGES = { "수정·검수": "수정", "최종본": "완성" };
 
@@ -2166,7 +2171,7 @@
 
     function stagePillHtml(p, tag) {
       const attr = tag === "button" ? ` type="button" title="클릭해서 진행 단계 변경"` : "";
-      return `<${tag}${attr} class="stage-pill"><span class="s-dot"></span>${escapeHtml(p.stage)}</${tag}>`;
+      return `<${tag}${attr} class="stage-pill"><span class="s-dot" style="background:${STAGES.find((s) => s.key === p.stage).color}"></span>${escapeHtml(p.stage)}</${tag}>`;
     }
 
     function workTimeHtml(p) {
