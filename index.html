@@ -1,0 +1,4344 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>업무 캘린더</title>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src data: blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <style>
+    :root {
+      --accent: #f08cae;
+      --accent-hover: #e4759b;
+      --accent-active: #d66089;
+      --accent-deep: #be4b74;
+      --accent-soft: #fdeff4;
+      --accent-softer: #fff5f8;
+      --accent-border: #f7c7d8;
+
+      --bg: #fff8fa;
+      --surface: #ffffff;
+      --surface-muted: #fdf7f9;
+      --border: #f1dfe6;
+      --border-strong: #e8cdd8;
+
+      --text: #2c2226;
+      --text-sub: #6f5d65;
+      --text-muted: #a38f98;
+
+      /* Semantic status colors */
+      --orange: #eb8424;
+      --orange-deep: #b85d0b;
+      --orange-soft: #fff5ea;
+      --orange-border: #fad6b0;
+
+      --green: #2ca46c;
+      --green-deep: #1b7a4e;
+      --green-soft: #edfbf3;
+      --green-border: #b6e7cd;
+
+      --red: #e54d63;
+      --red-deep: #bf2a41;
+      --red-soft: #fff0f2;
+      --red-border: #f9b9c3;
+
+
+
+
+
+
+      --radius-lg: 14px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-xs: 0 1px 3px rgba(185, 100, 130, 0.05);
+      --shadow-sm: 0 4px 14px rgba(190, 105, 135, 0.07);
+      --shadow-md: 0 12px 30px rgba(165, 85, 115, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 15% -5%, rgba(240, 140, 174, 0.14), transparent 65%),
+        radial-gradient(ellipse 60% 35% at 92% 0%, rgba(250, 195, 215, 0.18), transparent 60%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px) scale(0.985);
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Storage warning banner */
+    .storage-banner {
+      display: none;
+      background: var(--orange-soft);
+      border-bottom: 1px solid var(--orange-border);
+      color: var(--orange-deep);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-align: center;
+      padding: 8px 16px;
+    }
+    .storage-banner.show {
+      display: block;
+    }
+
+    /* Page container */
+    .app-shell {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px 20px 44px;
+    }
+
+    /* Top Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .brand-owner {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-deep);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .brand-owner:hover {
+      background: #fbe1ec;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-subtle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      box-shadow: var(--shadow-xs);
+    }
+    .btn-subtle:hover {
+      background: var(--accent-softer);
+      border-color: var(--accent-border);
+      color: var(--accent-deep);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 42px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 3px 10px rgba(240, 140, 174, 0.34);
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      box-shadow: 0 5px 14px rgba(240, 140, 174, 0.42);
+    }
+    .btn-primary:active {
+      background: var(--accent-active);
+    }
+
+    .btn-orange {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 40px;
+      padding: 0 16px;
+      border-radius: var(--radius-md);
+      background: var(--orange);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(235, 132, 36, 0.25);
+    }
+    .btn-orange:hover {
+      background: #dc7618;
+    }
+
+    /* KPI 4-box strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-xs);
+      text-align: left;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 12px;
+      bottom: 12px;
+      width: 3.5px;
+      border-radius: 0 4px 4px 0;
+      background: var(--accent);
+    }
+
+    .kpi-card.kpi-ad::before { background: var(--orange); }
+    .kpi-card.kpi-done::before { background: var(--green); }
+    .kpi-card.kpi-overdue::before { background: var(--red); }
+
+    .kpi-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .kpi-ad .kpi-label, .kpi-ad .kpi-value { color: var(--orange-deep); }
+    .kpi-done .kpi-label, .kpi-done .kpi-value { color: var(--green-deep); }
+    .kpi-overdue .kpi-label, .kpi-overdue .kpi-value { color: var(--red-deep); }
+
+    .kpi-clickable {
+      cursor: pointer;
+    }
+    .kpi-clickable:hover {
+      border-color: var(--red-border);
+      background: var(--red-soft);
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-clickable.active {
+      border-color: var(--red);
+      background: var(--red-soft);
+      box-shadow: 0 0 0 2px rgba(229, 77, 99, 0.14);
+    }
+
+    .kpi-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--red-soft);
+      color: var(--red-deep);
+      border: 1px solid var(--red-border);
+    }
+
+    /* Main 2-column layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 372px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Left: Sticky Calendar Column */
+    .calendar-column {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding-right: 2px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-border) transparent;
+    }
+    .calendar-column::-webkit-scrollbar {
+      width: 6px;
+    }
+    .calendar-column::-webkit-scrollbar-thumb {
+      background: var(--accent-border);
+      border-radius: 999px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Calendar Card */
+    .calendar-panel {
+      padding: 16px;
+    }
+
+    .cal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .nav-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-deep);
+    }
+
+    .cal-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      min-width: 128px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .today-btn {
+      white-space: nowrap;
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .today-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      height: 26px;
+      padding: 0 11px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--accent-deep);
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* Month Format Summary Strip */
+    .month-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 12px;
+    }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-heading {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .summary-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .summary-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+    .summary-chip:hover {
+      border-color: var(--accent-border);
+    }
+    .summary-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-deep);
+    }
+    .summary-chip .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .summary-chip strong {
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .summary-bar {
+      display: flex;
+      height: 6px;
+      width: 110px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #efe2e7;
+      flex-shrink: 0;
+    }
+    .summary-bar span {
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    /* Calendar Grid */
+    .weekday-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .weekday-cell {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      padding: 4px 0;
+    }
+    .weekday-cell.sun { color: var(--red); }
+    .weekday-cell.sat { color: #5472d3; }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .day-cell {
+      min-height: 112px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      min-width: 0;
+    }
+
+    .cal-grid.week-mode .day-cell {
+      min-height: 360px;
+      padding: 9px;
+      gap: 7px;
+    }
+
+    .day-cell.other-month {
+      background: #fcf9fa;
+      opacity: 0.56;
+    }
+
+    .day-cell.is-today {
+      border: 2px solid var(--accent);
+      background: linear-gradient(180deg, var(--accent-softer) 0%, #ffffff 42%);
+      box-shadow: 0 0 0 3px rgba(240, 140, 174, 0.12);
+    }
+
+    .day-cell.drag-over {
+      border: 2px dashed var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .day-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .day-num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .day-num {
+      font-size: 13px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .day-cell.is-sun .day-num { color: var(--red); }
+    .day-cell.is-sat .day-num { color: #4d6bc9; }
+
+    .today-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .day-add-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+    }
+    .day-cell:hover .day-add-btn,
+    .day-cell:focus-within .day-add-btn,
+    .day-cell.is-today .day-add-btn {
+      opacity: 1;
+    }
+    .day-add-btn:hover {
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+
+    .day-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    /* Event Cards inside calendar */
+    .cal-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: grab;
+      position: relative;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.025);
+      transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+      min-width: 0;
+    }
+    .cal-card:hover {
+      box-shadow: 0 3px 8px rgba(190, 100, 130, 0.12);
+      border-color: var(--accent-border);
+    }
+    .cal-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.97);
+    }
+
+    .cal-card.is-done {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+    .cal-card.is-done .card-title {
+      color: var(--green-deep);
+    }
+
+    .cal-card.is-overdue {
+      border: 1.5px solid var(--red);
+      background: #fff9fa;
+    }
+
+    .cal-card.is-ad {
+      background: var(--orange-soft);
+      border: 1px solid var(--orange-border);
+      border-left: 3px solid var(--orange);
+    }
+    .cal-card.is-ad.is-ad-done {
+      opacity: 0.58;
+      background: #faf6f2;
+    }
+    .cal-card.is-ad.is-ad-done .card-title {
+      text-decoration: line-through;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .badge-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .fmt-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1.5px 6px;
+      border-radius: 5px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .fmt-ad { background: #ffe4c4; color: var(--orange-deep); }
+
+    .stage-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1.5px 5.5px;
+      border-radius: 999px;
+      line-height: 1.3;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .stage-pill .s-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+    }
+
+    .repeat-tag {
+      font-size: 10px;
+      color: var(--accent-deep);
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .card-body {
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .cal-grid.week-mode .card-title {
+      font-size: 12.5px;
+      -webkit-line-clamp: 4;
+    }
+
+    .card-memo {
+      font-size: 10.5px;
+      color: var(--text-sub);
+      line-height: 1.35;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .cal-grid.week-mode .card-memo {
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .card-checklist-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 1px 5px;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .card-checklist-chip.all-checked {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-deep);
+    }
+
+    .card-time {
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--text-sub);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+    }
+    .card-time span { white-space: nowrap; }
+    .card-time strong { color: var(--text); font-weight: 700; }
+
+    .sync-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .sync-chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 34px; padding: 0 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      font-size: 12.5px; font-weight: 600; color: var(--text-sub);
+    }
+    .sync-chip:hover { border-color: var(--accent-border); }
+    .sync-chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #b9aab1; flex-shrink: 0; }
+    .sync-chip[data-s="ok"]::before { background: var(--green); }
+    .sync-chip[data-s="busy"]::before { background: var(--accent); }
+    .sync-chip[data-s="warn"] { background: var(--orange-soft); border-color: var(--orange-border); color: var(--orange-deep); }
+    .sync-chip[data-s="warn"]::before { background: var(--orange); }
+    .sync-chip[data-s="err"] { background: var(--red-soft); border-color: var(--red-border); color: var(--red-deep); }
+    .sync-chip[data-s="err"]::before { background: var(--red); }
+    .sync-chip[hidden] { display: none; }
+    .gh-steps { padding-left: 18px; font-size: 12.5px; line-height: 1.65; color: var(--text-sub); }
+    .gh-steps a { color: var(--accent-deep); font-weight: 700; }
+    .record-info { font-size: 12px; line-height: 1.55; color: var(--text-sub); word-break: break-all; }
+
+    /* Inline checklist in Week view */
+    .week-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 4px;
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+    .week-cl-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 5px;
+      font-size: 11px;
+      color: var(--text-sub);
+      cursor: pointer;
+      line-height: 1.3;
+    }
+    .week-cl-item input[type="checkbox"] {
+      accent-color: var(--accent);
+      margin-top: 2px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .week-cl-item.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 2px;
+      padding-top: 4px;
+      border-top: 1px solid rgba(241, 223, 230, 0.65);
+    }
+
+    .btn-card-done {
+      flex: 1;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .btn-card-done:hover {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-deep);
+    }
+    .cal-card.is-done .btn-card-done {
+      background: #ffffff;
+      border-color: var(--green-border);
+      color: var(--green-deep);
+    }
+    .cal-card.is-done .btn-card-done:hover {
+      background: var(--surface-muted);
+      color: var(--text-sub);
+    }
+
+    .btn-card-del {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-card-del:hover {
+      background: var(--red-soft);
+      color: var(--red-deep);
+    }
+
+    /* Overdue / Reschedule Drawer */
+    .reschedule-panel {
+      display: none;
+      padding: 15px 16px;
+      border: 1.5px solid var(--red-border);
+      background: linear-gradient(180deg, #fff7f8 0%, #ffffff 100%);
+    }
+    .reschedule-panel.open {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+    }
+
+    .section-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-variant-numeric: tabular-nums;
+    }
+    .section-badge.red {
+      background: var(--red-soft);
+      color: var(--red-deep);
+    }
+    .section-badge.orange {
+      background: var(--orange-soft);
+      color: var(--orange-deep);
+    }
+
+    .reschedule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reschedule-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      border: 1px solid var(--red-border);
+    }
+
+    .reschedule-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .reschedule-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--red-deep);
+      font-weight: 700;
+    }
+
+    .reschedule-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-date {
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      font-size: 11.5px;
+      background: #ffffff;
+    }
+
+    .btn-mini {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text-sub);
+    }
+    .btn-mini:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-deep);
+    }
+    .btn-mini.green:hover {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: var(--green-deep);
+    }
+    .btn-mini.red:hover {
+      background: var(--red-soft);
+      border-color: var(--red-border);
+      color: var(--red-deep);
+    }
+
+    /* Right Sidebar */
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .side-card {
+      padding: 16px;
+    }
+
+    .side-card.ad-panel {
+      border-color: var(--orange-border);
+      background: linear-gradient(180deg, #fffaf4 0%, #ffffff 28%);
+    }
+
+    /* This Week Widget */
+    .this-week-range {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .this-week-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 240px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .tw-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+    }
+    .tw-item.tw-today {
+      border-color: var(--accent-border);
+      background: var(--accent-softer);
+    }
+    .tw-item.tw-ad {
+      border-color: var(--orange-border);
+      background: var(--orange-soft);
+    }
+    .tw-item.tw-done {
+      opacity: 0.62;
+      background: var(--green-soft);
+      border-color: var(--green-border);
+    }
+
+    .tw-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .tw-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .tw-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Form Controls */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field-opt {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      background: #ffffff;
+      font-size: 13.5px;
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input, .select {
+      height: 38px;
+      padding: 0 11px;
+    }
+    .textarea {
+      padding: 9px 11px;
+      resize: vertical;
+      min-height: 60px;
+      line-height: 1.45;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(240, 140, 174, 0.18);
+    }
+    .ad-panel .input:focus, .ad-panel .select:focus, .ad-panel .textarea:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(235, 132, 36, 0.16);
+    }
+
+    /* Pill Radio Groups */
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .choice-pill {
+      flex: 1;
+      min-width: 64px;
+      height: 33px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .choice-pill:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-softer);
+    }
+    .choice-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-deep);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
+
+    .stage-choice-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* Checklist Builder inside Form */
+    .cl-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .cl-add-btn {
+      height: 38px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cl-add-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .cl-draft-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 2px;
+    }
+    .cl-draft-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text);
+    }
+    .cl-draft-item button {
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 3px;
+    }
+    .cl-draft-item button:hover {
+      color: var(--red-deep);
+    }
+
+    /* Repeat sub-options */
+    .repeat-options {
+      display: none;
+      margin-top: 6px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: var(--accent-softer);
+      border: 1px solid var(--accent-border);
+      font-size: 12px;
+      color: var(--accent-deep);
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .repeat-options.show {
+      display: flex;
+    }
+    .repeat-options select {
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-border);
+      padding: 0 8px;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    /* Ad Schedule List */
+    .ad-divider {
+      height: 1px;
+      background: var(--orange-border);
+      margin: 14px 0 12px;
+      opacity: 0.65;
+    }
+
+    .ad-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ad-row {
+      padding: 10px 11px;
+      border-radius: 11px;
+      border: 1px solid var(--orange-border);
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: opacity 0.15s ease;
+    }
+    .ad-row.done {
+      opacity: 0.52;
+      background: #faf7f5;
+      border-color: #e6dad0;
+    }
+    .ad-row.done .ad-row-title {
+      text-decoration: line-through;
+    }
+
+    .ad-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .ad-client {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--orange-deep);
+    }
+    .ad-date {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ad-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .ad-row-memo {
+      font-size: 11.5px;
+      color: var(--text-sub);
+    }
+
+    .ad-row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .ad-btn-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 18px 12px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      border: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(18px);
+      z-index: 2000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast-wrap.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .toast {
+      background: #2f2328;
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 11px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .toast.warn {
+      background: var(--red-deep);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(44, 34, 38, 0.42);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1500;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-close:hover {
+      background: var(--surface-muted);
+      color: var(--text);
+    }
+
+    .modal-msg {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .btn-modal-cancel {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+    .btn-modal-cancel:hover {
+      background: var(--surface-muted);
+    }
+
+    .btn-modal-danger {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--red);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-modal-danger:hover {
+      background: var(--red-deep);
+    }
+
+    .btn-modal-primary {
+      height: 36px;
+      padding: 0 16px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .btn-modal-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    /* Checklist inside detail modal */
+    .detail-cl-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .detail-cl-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+    }
+    .detail-cl-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .detail-cl-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .detail-cl-label.checked span {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1080px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .calendar-column {
+        position: static;
+        max-height: none;
+        overflow-y: visible;
+        padding-right: 0;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .app-shell {
+        padding: 14px 12px 36px;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .kpi-card {
+        padding: 11px 13px;
+      }
+      .kpi-value {
+        font-size: 22px;
+      }
+      .calendar-panel {
+        padding: 11px;
+      }
+      .cal-grid {
+        gap: 4px;
+      }
+      .day-cell {
+        min-height: 92px;
+        padding: 4px;
+      }
+      .cal-grid.week-mode {
+        grid-template-columns: 1fr;
+      }
+      .cal-grid.week-mode .day-cell {
+        min-height: auto;
+      }
+      .card-actions {
+        flex-wrap: wrap;
+      }
+      .summary-bar {
+        display: none;
+      }
+      .weekday-row.week-mode {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="storageBanner" class="storage-banner" role="alert">
+    저장소가 제한된 환경(시크릿 창 등)이라 이 화면을 닫으면 저장되지 않은 내용이 사라져요. GitHub를 연결하거나 [JSON 내보내기]로 백업해 주세요.
+  </div>
+
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="brand-group">
+        <h1 class="brand-title">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span id="serviceNameEl">업무 캘린더</span>
+        </h1>
+        <button type="button" id="ownerBadgeBtn" class="brand-owner" title="클릭해서 계정명 변경">계정명</button>
+      </div>
+
+      <div class="header-actions">
+        <div class="sync-bar" role="status" aria-live="polite">
+          <button type="button" id="ghChip" class="sync-chip" data-s="warn">GitHub 연결 필요</button>
+          <button type="button" id="fileChip" class="sync-chip" data-s="warn" hidden>파일 연결 필요</button>
+        </div>
+        <button type="button" id="btnExportImg" class="btn-subtle" title="현재 달력을 PNG 이미지로 저장">
+          🖼️ 이미지 저장
+        </button>
+        <button type="button" id="btnExportJson" class="btn-subtle" title="모든 작업과 마감·요청 일정을 JSON 파일로 백업">
+          ⬇️ JSON 내보내기
+        </button>
+        <button type="button" id="btnImportJson" class="btn-subtle" title="백업한 JSON 파일 불러오기">
+          ⬆️ JSON 가져오기
+        </button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" hidden />
+      </div>
+    </header>
+
+    <!-- Top 4 KPI Strip -->
+    <section class="kpi-strip" aria-label="이번 달 현황">
+      <div class="kpi-card">
+        <div class="kpi-meta">
+          <span class="kpi-label">작업</span>
+          <span class="kpi-sub" id="kpiMonthSub1">현재 달 기준</span>
+        </div>
+        <span class="kpi-value" id="kpiPlanCount">0</span>
+      </div>
+
+      <div class="kpi-card kpi-ad">
+        <div class="kpi-meta">
+          <span class="kpi-label">마감·요청</span>
+          <span class="kpi-sub">별도 관리</span>
+        </div>
+        <span class="kpi-value" id="kpiAdCount">0</span>
+      </div>
+
+      <div class="kpi-card kpi-done">
+        <div class="kpi-meta">
+          <span class="kpi-label">작업 완료</span>
+          <span class="kpi-sub">최종본 기준</span>
+        </div>
+        <span class="kpi-value" id="kpiDoneCount">0</span>
+      </div>
+
+      <button type="button" id="kpiOverdueBtn" class="kpi-card kpi-overdue kpi-clickable" aria-expanded="false">
+        <div class="kpi-meta">
+          <span class="kpi-label">다시 배치 <span class="kpi-pill">모아보기</span></span>
+          <span class="kpi-sub">날짜 지난 미완료</span>
+        </div>
+        <span class="kpi-value" id="kpiOverdueCount">0</span>
+      </button>
+    </section>
+
+    <!-- Main 2-Column Layout -->
+    <main class="main-grid">
+      <!-- Left: Sticky Calendar + Reschedule List -->
+      <div class="calendar-column">
+        <section class="panel calendar-panel" aria-label="월간 및 주간 달력">
+          <div class="cal-toolbar">
+            <div class="cal-nav">
+              <button type="button" id="btnPrev" class="nav-btn" aria-label="이전 기간">←</button>
+              <h2 id="calTitle" class="cal-title">2026년 12월</h2>
+              <button type="button" id="btnNext" class="nav-btn" aria-label="다음 기간">→</button>
+              <button type="button" id="btnToday" class="today-btn">오늘</button>
+            </div>
+
+            <div class="cal-controls">
+              <div class="segmented" role="tablist" aria-label="보기 방식">
+                <button type="button" id="btnViewMonth" class="seg-btn active" role="tab" aria-selected="true">월간</button>
+                <button type="button" id="btnViewWeek" class="seg-btn" role="tab" aria-selected="false">주간</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month Format Summary Strip -->
+          <div id="monthSummary" class="month-summary" aria-label="포맷별 월간 요약"></div>
+
+          <!-- Weekday Headers -->
+          <div id="weekdayRow" class="weekday-row"></div>
+
+          <!-- Calendar Cells -->
+          <div id="calGrid" class="cal-grid"></div>
+        </section>
+
+        <!-- Reschedule Overdue Panel -->
+        <section id="reschedulePanel" class="panel reschedule-panel" aria-label="다시 배치 목록">
+          <div class="section-head">
+            <h3 class="section-title">
+              📌 다시 배치할 작업
+              <span id="rescheduleCountBadge" class="section-badge red">0</span>
+            </h3>
+            <button type="button" id="btnCloseReschedule" class="btn-mini">접기</button>
+          </div>
+          <div id="rescheduleList" class="reschedule-list"></div>
+        </section>
+      </div>
+
+      <!-- Right Sidebar -->
+      <aside class="sidebar">
+        <!-- This Week Digest -->
+        <section class="panel side-card" aria-label="이번 주 작업">
+          <div class="section-head">
+            <h3 class="section-title">
+              🗓️ 이번 주 작업
+              <span id="thisWeekBadge" class="section-badge">0</span>
+            </h3>
+            <span id="thisWeekRange" class="this-week-range"></span>
+          </div>
+          <div id="thisWeekList" class="this-week-list"></div>
+        </section>
+
+        <!-- ① Direct Plan Entry -->
+        <section class="panel side-card" aria-label="작업 등록">
+          <div class="section-head">
+            <h3 class="section-title">🌸 작업 등록</h3>
+          </div>
+
+          <form id="planForm" class="form-stack" novalidate>
+            <div class="field">
+              <label class="field-label" for="planTitle">내용</label>
+              <input type="text" id="planTitle" class="input" placeholder="예: 피부과 청소 캐러셀" autocomplete="off" />
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label class="field-label" for="planDate">날짜</label>
+                <input type="date" id="planDate" class="input" />
+              </div>
+
+              <div class="field">
+                <label class="field-label" for="planFormat">작업 유형</label>
+                <select id="planFormat" class="select"></select>
+              </div>
+            </div>
+
+            <!-- Stage Color Labels -->
+            <div class="field">
+              <span class="field-label">진행 단계</span>
+              <div id="stagePills" class="pill-group"></div>
+            </div>
+
+            <!-- Repeat Schedule -->
+            <div class="field">
+              <label class="field-label" for="planRepeat">반복 일정 <span class="field-opt">선택</span></label>
+              <select id="planRepeat" class="select">
+                <option value="none">반복 안 함</option>
+                <option value="weekly">매주 반복</option>
+                <option value="biweekly">격주 반복</option>
+                <option value="monthly">매월 같은 날짜</option>
+              </select>
+              <div id="repeatOptionsBox" class="repeat-options">
+                <span id="repeatDescText">매주 화요일</span>
+                <select id="planRepeatCount" aria-label="반복 횟수">
+                  <option value="4">4회 등록</option>
+                  <option value="6">6회 등록</option>
+                  <option value="8">8회 등록</option>
+                  <option value="12">12회 등록</option>
+                  <option value="monthEnd">이번 달 말까지</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="planMemo">메모 <span class="field-opt">선택 · 참고할 것</span></label>
+              <textarea id="planMemo" class="textarea" rows="2" placeholder="예: 레퍼런스 링크, 수정 요청 내용"></textarea>
+            </div>
+
+            <!-- Checklist Builder -->
+            <div class="field">
+              <label class="field-label" for="planChecklistInput">메모 체크리스트 <span class="field-opt">선택</span></label>
+              <div class="cl-input-row">
+                <input type="text" id="planChecklistInput" class="input" placeholder="할 일 적고 Enter 또는 추가" autocomplete="off" />
+                <button type="button" id="btnAddDraftCl" class="cl-add-btn">+ 추가</button>
+              </div>
+              <div id="draftChecklist" class="cl-draft-list"></div>
+            </div>
+
+            <button type="submit" class="btn-primary">달력에 올리기</button>
+          </form>
+        </section>
+
+        <!-- ② Ad Schedule -->
+        <section class="panel side-card ad-panel" aria-label="마감·요청 일정">
+          <div class="section-head">
+            <h3 class="section-title">
+              🧡 마감·요청 일정
+              <span id="adTotalBadge" class="section-badge orange">0</span>
+            </h3>
+          </div>
+
+          <form id="adForm" class="form-stack" novalidate>
+            <div class="field-row-2">
+              <div class="field">
+                <label class="field-label" for="adClient">요청자·채널</label>
+                <input type="text" id="adClient" class="input" placeholder="예: 대표님 / 블로그" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="adDate">마감일</label>
+                <input type="date" id="adDate" class="input" />
+              </div>
+            </div>
+
+            <div class="field-row-2">
+              <div class="field">
+                <label class="field-label" for="adTitle">요청 내용</label>
+                <input type="text" id="adTitle" class="input" placeholder="예: 전단지 문구 수정" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="adFormat">작업 유형</label>
+                <select id="adFormat" class="select"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="adMemo">메모 <span class="field-opt">선택</span></label>
+              <input type="text" id="adMemo" class="input" placeholder="규격, 전달 방식 등" autocomplete="off" />
+            </div>
+
+            <button type="submit" class="btn-orange">+ 마감·요청 저장</button>
+          </form>
+
+          <div class="ad-divider"></div>
+          <div id="adList" class="ad-list"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastWrap" class="toast-wrap" role="status" aria-live="polite">
+    <div id="toastBox" class="toast"></div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="confirmTitle" class="modal-title">삭제할까요?</h3>
+        <button type="button" id="confirmCloseBtn" class="modal-close" aria-label="닫기">×</button>
+      </div>
+      <p id="confirmMessage" class="modal-msg"></p>
+      <div id="confirmActions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Plan Detail / Edit & Checklist Modal -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="detailModalTitle" class="modal-title">작업 상세</h3>
+        <button type="button" id="detailCloseBtn" class="modal-close" aria-label="닫기">×</button>
+      </div>
+      <form id="detailForm" class="form-stack">
+        <input type="hidden" id="detailId" />
+        <div class="field">
+          <label class="field-label" for="detailTitle">내용</label>
+          <input type="text" id="detailTitle" class="input" />
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label class="field-label" for="detailDate">날짜</label>
+            <input type="date" id="detailDate" class="input" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="detailFormat">작업 유형</label>
+            <select id="detailFormat" class="select"></select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-label">진행 단계</span>
+          <div id="detailStagePills" class="pill-group"></div>
+        </div>
+        <div class="field-row-2">
+          <div class="field">
+            <label class="field-label" for="detailStart">작업 시작</label>
+            <input type="datetime-local" id="detailStart" class="input" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="detailEnd">최종본 저장</label>
+            <input type="datetime-local" id="detailEnd" class="input" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="detailMin">작업 시간(분) <span class="field-opt">비우면 측정 불가로 표시</span></label>
+          <input type="number" id="detailMin" class="input" min="0" step="1" inputmode="numeric" />
+          <div id="detailRecord" class="record-info"></div>
+        </div>
+        <div class="field">
+          <label class="field-label" for="detailMemo">메모</label>
+          <textarea id="detailMemo" class="textarea" rows="2"></textarea>
+        </div>
+        <div class="field">
+          <label class="field-label" for="detailClInput">체크리스트</label>
+          <div class="cl-input-row">
+            <input type="text" id="detailClInput" class="input" placeholder="새 항목 추가..." autocomplete="off" />
+            <button type="button" id="btnDetailAddCl" class="cl-add-btn">+ 추가</button>
+          </div>
+          <div id="detailClList" class="detail-cl-list"></div>
+        </div>
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" id="detailDeleteBtn" class="btn-modal-danger">삭제</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="detailCancelBtn" class="btn-modal-cancel">닫기</button>
+            <button type="submit" class="btn-modal-primary">저장하기</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Owner Edit Modal -->
+  <div id="ownerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ownerModalTitle">
+    <div class="modal-box" style="max-width:360px;">
+      <div class="modal-head">
+        <h3 id="ownerModalTitle" class="modal-title">계정명 변경</h3>
+        <button type="button" id="ownerCloseBtn" class="modal-close" aria-label="닫기">×</button>
+      </div>
+      <form id="ownerForm" class="form-stack">
+        <div class="field">
+          <label class="field-label" for="ownerInput">내 계정명</label>
+          <input type="text" id="ownerInput" class="input" placeholder="@my_account" />
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="ownerCancelBtn" class="btn-modal-cancel">취소</button>
+          <button type="submit" class="btn-modal-primary">적용</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GitHub Connect Modal -->
+  <div id="ghModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ghModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="ghModalTitle" class="modal-title">GitHub 연결</h3>
+        <button type="button" id="ghCloseBtn" class="modal-close" aria-label="닫기">×</button>
+      </div>
+      <ol class="gh-steps">
+        <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub 토큰 만들기</a>를 열어요. 일정 저장소를 가진 계정으로 로그인해야 해요.</li>
+        <li>Repository access → <b>Only select repositories</b> → <b id="ghRepoName"></b> 하나만 선택</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b></li>
+        <li>만들어진 토큰을 아래에 붙여넣어요.</li>
+      </ol>
+      <form id="ghForm" class="form-stack">
+        <div class="field">
+          <label class="field-label" for="ghToken">토큰</label>
+          <input type="password" id="ghToken" class="input" autocomplete="off" spellcheck="false" placeholder="github_pat_…" />
+          <div class="record-info">이 기기의 브라우저에만 저장돼요. 여럿이 쓰는 PC에서는 연결하지 마세요.</div>
+        </div>
+        <div class="modal-actions" style="justify-content: space-between;">
+          <button type="button" id="ghDisconnectBtn" class="btn-modal-cancel">연결 해제</button>
+          <button type="submit" class="btn-modal-primary">연결</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 일정 백업 블록: 바탕화면 파일에서만 채워진다 -->
+  <script type="application/json" id="calendar-data">{}</script>
+
+  <script>
+    /* ════════════════════════════════════
+       ■ 0. 설정 — 이 부분만 내 것으로 바꿔서 쓴다
+       ════════════════════════════════════ */
+    const CONFIG = {
+      SERVICE_NAME: "업무 캘린더",
+      OWNER: "계정명",
+      ACCENT: "#f08cae", // 연분홍색 포인트
+      BG: "#fff8fa",     // 연분홍 톤 페이지 배경색
+      FORMATS: ["릴스·영상", "캐러셀·카드뉴스", "블로그", "캐릭터", "브랜드·인쇄물", "앱·웹 디자인", "보고·분석", "기획·리서치", "기타"],
+      DATA_REPO: "pray5549-prog/work-calendar-data",
+      DATA_PATH: "calendar.json",
+      WEEK_START: "일",  // "일" 또는 "월"
+    };
+
+    // FORMATS 순서와 같은 [점, 배경, 글자] 색
+    const FORMAT_COLORS = [
+      ["#e05a8f", "#fdebf2", "#b0346a"],
+      ["#5b76d9", "#ecf1ff", "#3b55b5"],
+      ["#2ca46c", "#e8f8ef", "#1b7a4e"],
+      ["#9b6ddb", "#f3edfd", "#6f42b5"],
+      ["#14a3a8", "#e4f7f7", "#0b6f73"],
+      ["#2f95dc", "#e6f4fd", "#14669f"],
+      ["#c99a12", "#fdf5dc", "#7d5c00"],
+      ["#b0744a", "#f8efe8", "#824d27"],
+      ["#8c8187", "#f3f0f2", "#5f555a"],
+    ];
+
+    const STAGES = [
+      { key: "기획", color: "#8b5cf6", bg: "#f3eeff", fg: "#6b42c9" },
+      { key: "제작", color: "#0ea5e9", bg: "#e8f5ff", fg: "#0e6fb3" },
+      { key: "수정·검수", color: "#eab308", bg: "#fef5e0", fg: "#8a5300" },
+      { key: "최종본", color: "#2ca46c", bg: "#e8f8ef", fg: "#1b7a4e" },
+    ];
+
+    document.head.appendChild(document.createElement("style")).textContent =
+      FORMAT_COLORS.map((c, i) => `.fmt-t${i}{background:${c[1]};color:${c[2]}}`).join("") +
+      STAGES.map((s) => `.stage-${CSS.escape(s.key)}{background:${s.bg};color:${s.fg}}.stage-${CSS.escape(s.key)} .s-dot{background:${s.color}}`).join("");
+
+    const STORAGE_KEYS = { CACHE: "work-calendar-cache-v2", TOKEN: "work-calendar-gh-token" };
+
+    const WEEKDAY_NAMES_SUN = ["일", "월", "화", "수", "목", "금", "토"];
+
+    /* ── Storage Wrapper ── */
+    let storageAvailable = true;
+    (function checkStorage() {
+      try {
+        const testKey = "__myplan_storage_test__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        storageAvailable = true;
+      } catch (e) {
+        storageAvailable = false;
+      }
+    })();
+
+    /* ── Date Utilities (Local timezone safe) ── */
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatYMD(d) {
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    }
+
+    function parseYMD(str) {
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getTodayStr() {
+      return formatYMD(new Date());
+    }
+
+    function addDays(dateObj, days) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      d.setDate(d.getDate() + days);
+      return d;
+    }
+
+    function addMonthsClamped(dateObj, months) {
+      const y = dateObj.getFullYear();
+      const m = dateObj.getMonth() + months;
+      const day = dateObj.getDate();
+      const targetFirst = new Date(y, m, 1);
+      const lastDay = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
+      return new Date(targetFirst.getFullYear(), targetFirst.getMonth(), Math.min(day, lastDay));
+    }
+
+    function getWeekStartDate(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const dow = d.getDay(); // 0=Sun..6=Sat
+      const offset = CONFIG.WEEK_START === "월" ? (dow === 0 ? 6 : dow - 1) : dow;
+      return addDays(d, -offset);
+    }
+
+    function formatKoreanShortDate(ymd) {
+      const d = parseYMD(ymd);
+      return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+    }
+
+    function formatKoreanDateWithDow(ymd) {
+      const d = parseYMD(ymd);
+      return `${d.getMonth() + 1}/${d.getDate()}(${WEEKDAY_NAMES_SUN[d.getDay()]})`;
+    }
+
+    function makeId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getFormatStyle(fmt) {
+      const i = CONFIG.FORMATS.indexOf(fmt);
+      const n = i < 0 ? FORMAT_COLORS.length - 1 : i;
+      const [dot, bg, fg] = FORMAT_COLORS[n];
+      return { cls: `fmt-t${n}`, dot, bg, fg };
+    }
+
+    /* ── 작업 시간 표시 ── */
+    function formatMinutes(min) {
+      const h = Math.floor(min / 60);
+      const m = min % 60;
+      return `약 ${[h ? `${h}시간` : "", m || !h ? `${m}분` : ""].filter(Boolean).join(" ")}`;
+    }
+
+    function formatStamp(iso) {
+      const [d, t] = iso.split("T");
+      const [, m, day] = d.split("-").map(Number);
+      return `${m}/${day} ${t.slice(0, 5)}`;
+    }
+
+    function spanDays(a, b) {
+      return Math.round((parseYMD(b.slice(0, 10)) - parseYMD(a.slice(0, 10))) / 86400000) + 1;
+    }
+
+    function workTimeHtml(p) {
+      if (!p.startAt && !p.endAt && p.workMin == null) return "";
+      const range = !p.endAt ? (p.startAt ? `${formatStamp(p.startAt)} 시작` : "")
+        : !p.startAt || p.startAt === p.endAt ? `${formatStamp(p.endAt)} 저장`
+        : `<span>${formatStamp(p.startAt)}</span> <span>→ ${formatStamp(p.endAt)}</span>`;
+      const days = p.startAt && p.endAt ? `${spanDays(p.startAt, p.endAt)}일 · ` : "";
+      const work = p.workMin == null ? "시간 측정 불가" : `작업 <strong>${formatMinutes(p.workMin)}</strong>`;
+      return `<div class="card-time">${range}${range ? "<br />" : ""}${days}${work}</div>`;
+    }
+
+    function sumMinutes(list) {
+      const total = list.reduce((acc, p) => acc + (p.workMin || 0), 0);
+      return total || !list.length ? formatMinutes(total) : "시간 측정 불가";
+    }
+
+    function getStageInfo(stageKey) {
+      return STAGES.find((s) => s.key === stageKey) || STAGES[0];
+    }
+
+    /* ── Application State ── */
+    const state = {
+      plans: [],
+      ads: [],
+      viewMode: "month", // "month" | "week"
+      cursorDate: new Date(),
+      rescheduleOpen: false,
+      activeFormatFilter: null, // null or format string or "__AD__"
+      selectedStage: "기획",
+      draftChecklist: [],
+      detailStage: "기획",
+      detailChecklist: [],
+      ownerName: CONFIG.OWNER,
+      serviceName: CONFIG.SERVICE_NAME,
+      dragPayload: null,
+    };
+
+    /* ── Init Theme & Config ── */
+    function applyConfig() {
+      document.documentElement.style.setProperty("--accent", CONFIG.ACCENT);
+      document.documentElement.style.setProperty("--bg", CONFIG.BG);
+
+      // Populate format selects
+      const fmtOptions = CONFIG.FORMATS.map((f) => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join("");
+      document.getElementById("planFormat").innerHTML = fmtOptions;
+      document.getElementById("adFormat").innerHTML = fmtOptions;
+      document.getElementById("detailFormat").innerHTML = fmtOptions;
+
+      // Default dates = today
+      const today = getTodayStr();
+      document.getElementById("planDate").value = today;
+      document.getElementById("adDate").value = today;
+
+      renderStageSelector("stagePills", state.selectedStage, selectFormStage);
+
+      updateRepeatDescription();
+    }
+
+    function selectFormStage(key) {
+      state.selectedStage = key;
+      renderStageSelector("stagePills", state.selectedStage, selectFormStage);
+    }
+
+    function selectDetailStage(key) {
+      state.detailStage = key;
+      renderStageSelector("detailStagePills", state.detailStage, selectDetailStage);
+    }
+
+    function renderStageSelector(containerId, currentKey, onSelect) {
+      const wrap = document.getElementById(containerId);
+      wrap.innerHTML = STAGES.map(
+        (s) => `
+          <button type="button" class="choice-pill ${s.key === currentKey ? "active" : ""}" data-stage="${s.key}">
+            <span class="stage-choice-dot" style="background:${s.color}"></span>
+            ${s.key}
+          </button>
+        `
+      ).join("");
+      wrap.querySelectorAll(".choice-pill").forEach((btn) => {
+        btn.addEventListener("click", () => onSelect(btn.dataset.stage));
+      });
+    }
+
+    /* ── Persistence ── */
+    /* 일정 문서 1개(plans+ads)를 브라우저 사본 → GitHub·HTML 파일 순으로 저장한다.
+       base[곳] = 그 저장소에서 마지막으로 확인한 savedAt. 화면과 저장소가 둘 다 base와 다르면 충돌. */
+    const ISO_MIN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/;
+    const YMD = /^\d{4}-\d{2}-\d{2}$/;
+    const sync = { savedAt: "", base: { gh: "", file: "" } };
+
+    function currentDoc() {
+      return { version: 2, name: state.serviceName, owner: state.ownerName, savedAt: sync.savedAt, plans: state.plans, ads: state.ads };
+    }
+
+    function writeCache() {
+      if (!storageAvailable) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.CACHE, JSON.stringify({ doc: currentDoc(), base: sync.base }));
+      } catch (e) {
+        storageAvailable = false;
+        document.getElementById("storageBanner").classList.add("show");
+      }
+    }
+
+    function readCache() {
+      if (!storageAvailable) return null;
+      try {
+        const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.CACHE));
+        return c && isDoc(c.doc) ? c : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function isDoc(d) {
+      return Boolean(d && Array.isArray(d.plans) && Array.isArray(d.ads) && typeof d.savedAt === "string" && d.savedAt);
+    }
+
+    function adoptDoc(d) {
+      state.plans = d.plans.map(normalizePlan);
+      state.ads = d.ads.map(normalizeAd);
+      state.ownerName = String(d.owner || CONFIG.OWNER);
+      state.serviceName = String(d.name || CONFIG.SERVICE_NAME);
+      sync.savedAt = d.savedAt;
+    }
+
+    function renderIdentity() {
+      document.title = state.serviceName;
+      document.getElementById("serviceNameEl").textContent = state.serviceName;
+      document.getElementById("ownerBadgeBtn").textContent = state.ownerName;
+    }
+
+    function persist() {
+      sync.savedAt = new Date().toISOString();
+      writeCache();
+      scheduleSync(1500);
+    }
+
+    function normalizePlan(p) {
+      return {
+        id: p.id || makeId("plan"),
+        title: String(p.title || ""),
+        date: YMD.test(p.date) ? p.date : getTodayStr(),
+        format: CONFIG.FORMATS.includes(p.format) ? p.format : "기타",
+        stage: STAGES.some((s) => s.key === p.stage) ? p.stage : "기획",
+        memo: String(p.memo || ""),
+        checklist: Array.isArray(p.checklist)
+          ? p.checklist.map((c) => ({
+              id: c.id || makeId("cl"),
+              text: String(c.text || ""),
+              done: Boolean(c.done),
+            }))
+          : [],
+        done: Boolean(p.done),
+        repeatGroupId: p.repeatGroupId || null,
+        repeatLabel: p.repeatLabel || null,
+        startAt: ISO_MIN.test(p.startAt) ? p.startAt : "",
+        endAt: ISO_MIN.test(p.endAt) ? p.endAt : "",
+        workMin: Number.isFinite(p.workMin) ? p.workMin : null,
+        basis: String(p.basis || ""),
+        finalFile: String(p.finalFile || ""),
+        folder: String(p.folder || ""),
+        createdAt: p.createdAt || Date.now(),
+      };
+    }
+
+    function normalizeAd(a) {
+      return {
+        id: a.id || makeId("ad"),
+        client: String(a.client || ""),
+        title: String(a.title || ""),
+        date: YMD.test(a.date) ? a.date : getTodayStr(),
+        format: CONFIG.FORMATS.includes(a.format) ? a.format : "기타",
+        memo: String(a.memo || ""),
+        done: Boolean(a.done),
+        createdAt: a.createdAt || Date.now(),
+      };
+    }
+
+    const savePlans = persist;
+    const saveAds = persist;
+
+    /* ── Toast ── */
+    let toastTimer = null;
+    function showToast(msg, isWarn = false) {
+      const wrap = document.getElementById("toastWrap");
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.className = isWarn ? "toast warn" : "toast";
+      wrap.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        wrap.classList.remove("show");
+      }, 2000);
+    }
+
+    /* ── Confirm Modal ── */
+    function openConfirm({ title, message, buttons }) {
+      const modal = document.getElementById("confirmModal");
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = message;
+      const actions = document.getElementById("confirmActions");
+      actions.innerHTML = "";
+
+      buttons.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = b.className || "btn-modal-cancel";
+        btn.textContent = b.label;
+        btn.addEventListener("click", () => {
+          closeConfirm();
+          if (b.onClick) b.onClick();
+        });
+        actions.appendChild(btn);
+      });
+
+      modal.classList.add("open");
+    }
+
+    function closeConfirm() {
+      document.getElementById("confirmModal").classList.remove("open");
+    }
+
+    document.getElementById("confirmCloseBtn").addEventListener("click", closeConfirm);
+    document.getElementById("confirmModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeConfirm();
+    });
+
+    /* ── Current Month Key Helpers ── */
+    function getViewedYearMonth() {
+      const y = state.cursorDate.getFullYear();
+      const m = state.cursorDate.getMonth() + 1;
+      return { y, m, ym: `${y}-${pad2(m)}` };
+    }
+
+    function isOverduePlan(plan) {
+      return !plan.done && plan.date < getTodayStr();
+    }
+
+    /* ── Render Everything ── */
+    function renderAll() {
+      renderKPI();
+      renderMonthSummary();
+      renderCalendar();
+      renderReschedulePanel();
+      renderThisWeek();
+      renderAdList();
+    }
+
+    /* 1. KPI Strip */
+    function renderKPI() {
+      const { m, ym } = getViewedYearMonth();
+      const monthPlans = state.plans.filter((p) => p.date.startsWith(ym));
+      const monthAds = state.ads.filter((a) => a.date.startsWith(ym));
+      const donePlans = monthPlans.filter((p) => p.done);
+      const overduePlans = monthPlans.filter(isOverduePlan);
+
+      document.getElementById("kpiMonthSub1").textContent = `${m}월 · ${sumMinutes(monthPlans)}`;
+      document.getElementById("kpiPlanCount").textContent = monthPlans.length;
+      document.getElementById("kpiAdCount").textContent = monthAds.length;
+      document.getElementById("kpiDoneCount").textContent = donePlans.length;
+      document.getElementById("kpiOverdueCount").textContent = overduePlans.length;
+
+      const overdueBtn = document.getElementById("kpiOverdueBtn");
+      overdueBtn.classList.toggle("active", state.rescheduleOpen);
+      overdueBtn.setAttribute("aria-expanded", String(state.rescheduleOpen));
+    }
+
+    /* 2. Month Format Summary Strip (Bonus #8) */
+    function renderMonthSummary() {
+      const { m, ym } = getViewedYearMonth();
+      const monthPlans = state.plans.filter((p) => p.date.startsWith(ym));
+      const monthAds = state.ads.filter((a) => a.date.startsWith(ym));
+      const total = monthPlans.length + monthAds.length;
+
+      const counts = {};
+      CONFIG.FORMATS.forEach((f) => (counts[f] = 0));
+      monthPlans.forEach((p) => {
+        counts[p.format] = (counts[p.format] || 0) + 1;
+      });
+
+      const el = document.getElementById("monthSummary");
+
+      const chipsHtml = CONFIG.FORMATS.map((fmt) => {
+        const st = getFormatStyle(fmt);
+        const active = state.activeFormatFilter === fmt ? "active" : "";
+        return `
+          <button type="button" class="summary-chip ${active}" data-filter="${escapeHtml(fmt)}" title="${escapeHtml(fmt)}만 필터 보기">
+            <span class="dot" style="background:${st.dot}"></span>
+            ${escapeHtml(fmt)} <strong>${counts[fmt] || 0}</strong>
+          </button>
+        `;
+      }).join("");
+
+      const adActive = state.activeFormatFilter === "__AD__" ? "active" : "";
+      const adChipHtml = `
+        <button type="button" class="summary-chip ${adActive}" data-filter="__AD__" title="마감·요청만 필터 보기">
+          <span class="dot" style="background:var(--orange)"></span>
+          마감·요청 <strong>${monthAds.length}</strong>
+        </button>
+      `;
+
+      const resetHtml = state.activeFormatFilter
+        ? `<button type="button" class="summary-chip" data-filter="__ALL__">전체 보기</button>`
+        : "";
+
+      const barSegs =
+        total === 0
+          ? ""
+          : [
+              ...CONFIG.FORMATS.map((fmt) => ({
+                count: counts[fmt] || 0,
+                color: getFormatStyle(fmt).dot,
+              })),
+              { count: monthAds.length, color: "#eb8424" },
+            ]
+              .filter((s) => s.count > 0)
+              .map((s) => `<span style="width:${(s.count / total) * 100}%;background:${s.color}"></span>`)
+              .join("");
+
+      el.innerHTML = `
+        <div class="summary-left">
+          <span class="summary-heading">${m}월 한눈에 · 총 ${total}건 · 작업 ${sumMinutes(monthPlans)}</span>
+          <div class="summary-chips">
+            ${chipsHtml}
+            ${adChipHtml}
+            ${resetHtml}
+          </div>
+        </div>
+        <div class="summary-bar" aria-hidden="true">${barSegs}</div>
+      `;
+
+      el.querySelectorAll(".summary-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.filter;
+          if (val === "__ALL__" || state.activeFormatFilter === val) {
+            state.activeFormatFilter = null;
+          } else {
+            state.activeFormatFilter = val;
+          }
+          renderMonthSummary();
+          renderCalendar();
+        });
+      });
+    }
+
+    /* 3. Calendar Grid (Monthly & Weekly) */
+    function getCalendarDays() {
+      const y = state.cursorDate.getFullYear();
+      const m = state.cursorDate.getMonth();
+
+      if (state.viewMode === "week") {
+        const start = getWeekStartDate(state.cursorDate);
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const d = addDays(start, i);
+          days.push({ dateObj: d, ymd: formatYMD(d), inCurrentMonth: d.getMonth() === m });
+        }
+        return days;
+      }
+
+      // Monthly view: 6 rows or 5 rows (always full weeks covering the month)
+      const firstOfMonth = new Date(y, m, 1);
+      const lastOfMonth = new Date(y, m + 1, 0);
+      const gridStart = getWeekStartDate(firstOfMonth);
+      const days = [];
+      let cur = new Date(gridStart);
+      while (cur <= lastOfMonth || days.length % 7 !== 0) {
+        days.push({
+          dateObj: new Date(cur),
+          ymd: formatYMD(cur),
+          inCurrentMonth: cur.getMonth() === m,
+        });
+        cur = addDays(cur, 1);
+      }
+      return days;
+    }
+
+    function renderCalendar() {
+      const todayStr = getTodayStr();
+      const days = getCalendarDays();
+
+      // Update header title
+      const titleEl = document.getElementById("calTitle");
+      if (state.viewMode === "month") {
+        titleEl.textContent = `${state.cursorDate.getFullYear()}년 ${state.cursorDate.getMonth() + 1}월`;
+      } else {
+        const s = days[0].dateObj;
+        const e = days[6].dateObj;
+        titleEl.textContent = `${s.getFullYear()}년 ${s.getMonth() + 1}/${s.getDate()} ~ ${e.getMonth() + 1}/${e.getDate()}`;
+      }
+
+      // View toggle states
+      document.getElementById("btnViewMonth").classList.toggle("active", state.viewMode === "month");
+      document.getElementById("btnViewMonth").setAttribute("aria-selected", String(state.viewMode === "month"));
+      document.getElementById("btnViewWeek").classList.toggle("active", state.viewMode === "week");
+      document.getElementById("btnViewWeek").setAttribute("aria-selected", String(state.viewMode === "week"));
+
+      // Weekday header row
+      const weekdayOrder =
+        CONFIG.WEEK_START === "월"
+          ? ["월", "화", "수", "목", "금", "토", "일"]
+          : ["일", "월", "화", "수", "목", "금", "토"];
+
+      document.getElementById("weekdayRow").classList.toggle("week-mode", state.viewMode === "week");
+      document.getElementById("weekdayRow").innerHTML = weekdayOrder
+        .map((w) => {
+          const cls = w === "일" ? "sun" : w === "토" ? "sat" : "";
+          return `<div class="weekday-cell ${cls}">${w}</div>`;
+        })
+        .join("");
+
+      // Index items by date
+      const plansByDate = {};
+      state.plans.forEach((p) => {
+        if (state.activeFormatFilter === "__AD__") return;
+        if (state.activeFormatFilter && p.format !== state.activeFormatFilter) return;
+        (plansByDate[p.date] ||= []).push(p);
+      });
+
+      const adsByDate = {};
+      state.ads.forEach((a) => {
+        if (state.activeFormatFilter && state.activeFormatFilter !== "__AD__") return;
+        (adsByDate[a.date] ||= []).push(a);
+      });
+
+      const grid = document.getElementById("calGrid");
+      grid.className = state.viewMode === "week" ? "cal-grid week-mode" : "cal-grid";
+      grid.innerHTML = "";
+
+      days.forEach(({ dateObj, ymd, inCurrentMonth }) => {
+        const dow = dateObj.getDay();
+        const isToday = ymd === todayStr;
+
+        const cell = document.createElement("div");
+        cell.className = [
+          "day-cell",
+          !inCurrentMonth && state.viewMode === "month" ? "other-month" : "",
+          isToday ? "is-today" : "",
+          dow === 0 ? "is-sun" : "",
+          dow === 6 ? "is-sat" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+        cell.dataset.date = ymd;
+
+        // Drag-drop targets
+        cell.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          cell.classList.add("drag-over");
+        });
+        cell.addEventListener("dragleave", (e) => {
+          if (!cell.contains(e.relatedTarget)) {
+            cell.classList.remove("drag-over");
+          }
+        });
+        cell.addEventListener("drop", (e) => {
+          e.preventDefault();
+          cell.classList.remove("drag-over");
+          handleDropOnDate(ymd, e);
+        });
+
+        const dayLabel =
+          state.viewMode === "week"
+            ? formatKoreanDateWithDow(ymd)
+            : `${dateObj.getDate()}`;
+
+        const header = document.createElement("div");
+        header.className = "day-header";
+        header.innerHTML = `
+          <div class="day-num-wrap">
+            <span class="day-num">${dayLabel}</span>
+            ${isToday ? `<span class="today-tag">오늘</span>` : ""}
+          </div>
+          <button type="button" class="day-add-btn" title="${ymd} 날짜로 작업 입력">+</button>
+        `;
+        header.querySelector(".day-add-btn").addEventListener("click", (e) => {
+          e.stopPropagation();
+          selectDateForQuickEntry(ymd);
+        });
+        cell.appendChild(header);
+
+        const cardsWrap = document.createElement("div");
+        cardsWrap.className = "day-cards";
+
+        const dayPlans = plansByDate[ymd] || [];
+        const dayAds = adsByDate[ymd] || [];
+
+        dayPlans.forEach((plan) => {
+          cardsWrap.appendChild(createPlanCardElement(plan));
+        });
+
+        dayAds.forEach((ad) => {
+          cardsWrap.appendChild(createAdCardElement(ad));
+        });
+
+        cell.appendChild(cardsWrap);
+        grid.appendChild(cell);
+      });
+    }
+
+    function createPlanCardElement(plan) {
+      const fmtStyle = getFormatStyle(plan.format);
+      const overdue = isOverduePlan(plan);
+
+      const card = document.createElement("article");
+      card.className = [
+        "cal-card",
+        plan.done ? "is-done" : "",
+        overdue ? "is-overdue" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      card.draggable = true;
+      card.dataset.planId = plan.id;
+
+      card.addEventListener("dragstart", (e) => {
+        state.dragPayload = { type: "plan", id: plan.id };
+        e.dataTransfer.setData("text/plain", JSON.stringify(state.dragPayload));
+        e.dataTransfer.effectAllowed = "move";
+        card.classList.add("dragging");
+      });
+      card.addEventListener("dragend", () => {
+        card.classList.remove("dragging");
+        state.dragPayload = null;
+        document.querySelectorAll(".day-cell.drag-over").forEach((c) => c.classList.remove("drag-over"));
+      });
+
+      const clTotal = plan.checklist.length;
+      const clDone = plan.checklist.filter((c) => c.done).length;
+
+      let clHtml = "";
+      if (clTotal > 0) {
+        if (state.viewMode === "week") {
+          clHtml = `
+            <div class="week-checklist">
+              ${plan.checklist
+                .map(
+                  (c) => `
+                <label class="week-cl-item ${c.done ? "checked" : ""}" data-cl-stop="1">
+                  <input type="checkbox" data-cl-id="${escapeHtml(c.id)}" ${c.done ? "checked" : ""} />
+                  <span>${escapeHtml(c.text)}</span>
+                </label>
+              `
+                )
+                .join("")}
+            </div>
+          `;
+        } else {
+          clHtml = `
+            <span class="card-checklist-chip ${clDone === clTotal ? "all-checked" : ""}" title="클릭해서 체크리스트 열기">
+              ☑ ${clDone}/${clTotal}
+            </span>
+          `;
+        }
+      }
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="badge-row">
+            <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(plan.format)}</span>
+            <button type="button" class="stage-pill stage-${escapeHtml(plan.stage)}" title="클릭해서 진행 단계 변경 (${escapeHtml(plan.stage)})">
+              <span class="s-dot"></span>${escapeHtml(plan.stage)}
+            </button>
+          </div>
+          ${plan.repeatGroupId ? `<span class="repeat-tag" title="반복 일정 (${escapeHtml(plan.repeatLabel || "반복")})">↻</span>` : ""}
+        </div>
+        <div class="card-body" title="클릭해서 상세 보기 · 수정">
+          <div class="card-title">${escapeHtml(plan.title)}</div>
+          ${plan.memo ? `<div class="card-memo">${escapeHtml(plan.memo)}</div>` : ""}
+          ${workTimeHtml(plan)}
+          ${clHtml}
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-card-done">${plan.done ? "되돌리기" : "작업 완료"}</button>
+          <button type="button" class="btn-card-del" aria-label="삭제" title="삭제">×</button>
+        </div>
+      `;
+
+      // Cycle stage on click
+      card.querySelector(".stage-pill").addEventListener("click", (e) => {
+        e.stopPropagation();
+        cyclePlanStage(plan.id);
+      });
+
+      // Open detail modal on body click (ignore checkbox clicks in week view)
+      card.querySelector(".card-body").addEventListener("click", (e) => {
+        if (e.target.closest("[data-cl-stop]")) return;
+        openDetailModal(plan.id);
+      });
+
+      // Week view inline checklist toggles
+      card.querySelectorAll('.week-checklist input[type="checkbox"]').forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          e.stopPropagation();
+          toggleChecklistItem(plan.id, cb.dataset.clId, cb.checked);
+        });
+      });
+
+      // Done toggle
+      card.querySelector(".btn-card-done").addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePlanDone(plan.id);
+      });
+
+      // Delete with confirmation
+      card.querySelector(".btn-card-del").addEventListener("click", (e) => {
+        e.stopPropagation();
+        requestDeletePlan(plan.id);
+      });
+
+      return card;
+    }
+
+    function createAdCardElement(ad) {
+      const card = document.createElement("article");
+      card.className = `cal-card is-ad ${ad.done ? "is-ad-done" : ""}`;
+      card.draggable = true;
+
+      card.addEventListener("dragstart", (e) => {
+        state.dragPayload = { type: "ad", id: ad.id };
+        e.dataTransfer.setData("text/plain", JSON.stringify(state.dragPayload));
+        e.dataTransfer.effectAllowed = "move";
+        card.classList.add("dragging");
+      });
+      card.addEventListener("dragend", () => {
+        card.classList.remove("dragging");
+        state.dragPayload = null;
+        document.querySelectorAll(".day-cell.drag-over").forEach((c) => c.classList.remove("drag-over"));
+      });
+
+      card.innerHTML = `
+        <div class="card-top">
+          <div class="badge-row">
+            <span class="fmt-badge fmt-ad">마감·요청 · ${escapeHtml(ad.format)}</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="card-title">[${escapeHtml(ad.client)}] ${escapeHtml(ad.title)}</div>
+          ${ad.memo ? `<div class="card-memo">${escapeHtml(ad.memo)}</div>` : ""}
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-card-done">${ad.done ? "되돌리기" : "완료"}</button>
+          <button type="button" class="btn-card-del" aria-label="마감·요청 삭제" title="삭제">×</button>
+        </div>
+      `;
+
+      card.querySelector(".btn-card-done").addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleAdDone(ad.id);
+      });
+
+      card.querySelector(".btn-card-del").addEventListener("click", (e) => {
+        e.stopPropagation();
+        requestDeleteAd(ad.id);
+      });
+
+      return card;
+    }
+
+    function handleDropOnDate(targetDate, e) {
+      let payload = state.dragPayload;
+      if (!payload) {
+        try {
+          payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+        } catch (_) {}
+      }
+      if (!payload || !payload.id) return;
+
+      if (payload.type === "plan") {
+        const plan = state.plans.find((p) => p.id === payload.id);
+        if (!plan || plan.date === targetDate) return;
+        plan.date = targetDate;
+        savePlans();
+        renderAll();
+        showToast(`${formatKoreanShortDate(targetDate)}로 옮겼어요`);
+      } else if (payload.type === "ad") {
+        const ad = state.ads.find((a) => a.id === payload.id);
+        if (!ad || ad.date === targetDate) return;
+        ad.date = targetDate;
+        saveAds();
+        renderAll();
+        showToast(`마감·요청 일정을 ${formatKoreanShortDate(targetDate)}로 옮겼어요`);
+      }
+    }
+
+    function selectDateForQuickEntry(ymd) {
+      const dateInput = document.getElementById("planDate");
+      dateInput.value = ymd;
+      updateRepeatDescription();
+      const titleInput = document.getElementById("planTitle");
+      titleInput.focus();
+      showToast(`${formatKoreanShortDate(ymd)}이 선택됐어요`);
+    }
+
+    /* 4. Reschedule Panel */
+    function renderReschedulePanel() {
+      const panel = document.getElementById("reschedulePanel");
+      panel.classList.toggle("open", state.rescheduleOpen);
+
+      const { ym } = getViewedYearMonth();
+      const overduePlans = state.plans
+        .filter((p) => p.date.startsWith(ym) && isOverduePlan(p))
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      document.getElementById("rescheduleCountBadge").textContent = overduePlans.length;
+      const listEl = document.getElementById("rescheduleList");
+
+      if (overduePlans.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">아직 없어요</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      const todayStr = getTodayStr();
+
+      overduePlans.forEach((p) => {
+        const fmtStyle = getFormatStyle(p.format);
+        const row = document.createElement("div");
+        row.className = "reschedule-row";
+        row.innerHTML = `
+          <div class="reschedule-info">
+            <div class="reschedule-meta">
+              <span>${formatKoreanDateWithDow(p.date)}</span>
+              <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(p.format)}</span>
+              <span class="stage-pill stage-${escapeHtml(p.stage)}"><span class="s-dot"></span>${escapeHtml(p.stage)}</span>
+            </div>
+            <div class="card-title">${escapeHtml(p.title)}</div>
+            ${p.memo ? `<div class="card-memo">${escapeHtml(p.memo)}</div>` : ""}
+          </div>
+          <div class="reschedule-controls">
+            <input type="date" class="mini-date" value="${todayStr}" aria-label="새 날짜 선택" />
+            <button type="button" class="btn-mini btn-move-date">날짜 옮기기</button>
+            <button type="button" class="btn-mini green btn-done-now">작업 완료</button>
+            <button type="button" class="btn-mini red btn-del-now">삭제</button>
+          </div>
+        `;
+
+        const datePicker = row.querySelector(".mini-date");
+        row.querySelector(".btn-move-date").addEventListener("click", () => {
+          const newDate = datePicker.value;
+          if (!newDate) return;
+          p.date = newDate;
+          savePlans();
+          renderAll();
+          showToast(`${formatKoreanShortDate(newDate)}로 다시 배치했어요`);
+        });
+
+        row.querySelector(".btn-done-now").addEventListener("click", () => {
+          togglePlanDone(p.id);
+        });
+
+        row.querySelector(".btn-del-now").addEventListener("click", () => {
+          requestDeletePlan(p.id);
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    /* 5. This Week Panel (Bonus #5) */
+    function renderThisWeek() {
+      const today = new Date();
+      const todayStr = formatYMD(today);
+      const start = getWeekStartDate(today);
+      const end = addDays(start, 6);
+      const startStr = formatYMD(start);
+      const endStr = formatYMD(end);
+
+      document.getElementById("thisWeekRange").textContent = `${formatKoreanDateWithDow(startStr)} ~ ${formatKoreanDateWithDow(endStr)}`;
+
+      const weekPlans = state.plans
+        .filter((p) => p.date >= startStr && p.date <= endStr)
+        .map((p) => ({ kind: "plan", date: p.date, item: p }));
+
+      const weekAds = state.ads
+        .filter((a) => a.date >= startStr && a.date <= endStr)
+        .map((a) => ({ kind: "ad", date: a.date, item: a }));
+
+      const combined = [...weekPlans, ...weekAds].sort((a, b) => {
+        if (a.item.done !== b.item.done) return a.item.done ? 1 : -1;
+        return a.date.localeCompare(b.date);
+      });
+
+      document.getElementById("thisWeekBadge").textContent = combined.length;
+      const listEl = document.getElementById("thisWeekList");
+
+      if (combined.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">아직 없어요</div>`;
+        return;
+      }
+
+      listEl.innerHTML = "";
+      combined.forEach(({ kind, date, item }) => {
+        const isToday = date === todayStr;
+        const row = document.createElement("div");
+        row.className = [
+          "tw-item",
+          isToday ? "tw-today" : "",
+          kind === "ad" ? "tw-ad" : "",
+          item.done ? "tw-done" : "",
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        if (kind === "plan") {
+          const fmtStyle = getFormatStyle(item.format);
+          row.innerHTML = `
+            <div class="tw-left">
+              <div class="tw-meta">
+                <span>${formatKoreanDateWithDow(date)}${isToday ? " · 오늘" : ""}</span>
+                <span class="fmt-badge ${fmtStyle.cls}">${escapeHtml(item.format)}</span>
+                <span class="stage-pill stage-${escapeHtml(item.stage)}"><span class="s-dot"></span>${escapeHtml(item.stage)}</span>
+              </div>
+              <div class="tw-title">${escapeHtml(item.title)}</div>
+            </div>
+            <button type="button" class="btn-mini green">${item.done ? "되돌리기" : "완료"}</button>
+          `;
+          row.querySelector(".tw-left").addEventListener("click", () => openDetailModal(item.id));
+          row.querySelector("button").addEventListener("click", () => togglePlanDone(item.id));
+        } else {
+          row.innerHTML = `
+            <div class="tw-left">
+              <div class="tw-meta">
+                <span>${formatKoreanDateWithDow(date)}${isToday ? " · 오늘" : ""}</span>
+                <span class="fmt-badge fmt-ad">마감·요청 · ${escapeHtml(item.format)}</span>
+              </div>
+              <div class="tw-title">[${escapeHtml(item.client)}] ${escapeHtml(item.title)}</div>
+            </div>
+            <button type="button" class="btn-mini">${item.done ? "되돌리기" : "완료"}</button>
+          `;
+          row.querySelector("button").addEventListener("click", () => toggleAdDone(item.id));
+        }
+
+        listEl.appendChild(row);
+      });
+    }
+
+    /* 6. Ad Schedule List */
+    function renderAdList() {
+      const listEl = document.getElementById("adList");
+      document.getElementById("adTotalBadge").textContent = state.ads.length;
+
+      if (state.ads.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">아직 없어요</div>`;
+        return;
+      }
+
+      // Incomplete first (sorted by date asc), completed dimmed at bottom (sorted by date asc)
+      const sorted = [...state.ads].sort((a, b) => {
+        if (a.done !== b.done) return a.done ? 1 : -1;
+        return a.date.localeCompare(b.date);
+      });
+
+      listEl.innerHTML = "";
+      sorted.forEach((ad) => {
+        const row = document.createElement("div");
+        row.className = `ad-row ${ad.done ? "done" : ""}`;
+        row.innerHTML = `
+          <div class="ad-row-top">
+            <span class="ad-client">${escapeHtml(ad.client)}</span>
+            <span class="ad-date">${formatKoreanDateWithDow(ad.date)}</span>
+          </div>
+          <div class="ad-row-title">${escapeHtml(ad.title)}</div>
+          ${ad.memo ? `<div class="ad-row-memo">${escapeHtml(ad.memo)}</div>` : ""}
+          <div class="ad-row-actions">
+            <span class="fmt-badge fmt-ad">${escapeHtml(ad.format)}</span>
+            <div class="ad-btn-group">
+              <button type="button" class="btn-mini green btn-ad-done">${ad.done ? "되돌리기" : "완료"}</button>
+              <button type="button" class="btn-mini red btn-ad-del">삭제</button>
+            </div>
+          </div>
+        `;
+        row.querySelector(".btn-ad-done").addEventListener("click", () => toggleAdDone(ad.id));
+        row.querySelector(".btn-ad-del").addEventListener("click", () => requestDeleteAd(ad.id));
+        listEl.appendChild(row);
+      });
+    }
+
+    /* ── Plan Mutations ── */
+    function togglePlanDone(id) {
+      const plan = state.plans.find((p) => p.id === id);
+      if (!plan) return;
+      plan.done = !plan.done;
+      savePlans();
+      renderAll();
+      showToast(plan.done ? "작업 완료로 표시했어요 🎉" : "작업 완료를 되돌렸어요");
+    }
+
+    function cyclePlanStage(id) {
+      const plan = state.plans.find((p) => p.id === id);
+      if (!plan) return;
+      const idx = STAGES.findIndex((s) => s.key === plan.stage);
+      const next = STAGES[(idx + 1) % STAGES.length];
+      plan.stage = next.key;
+      savePlans();
+      renderAll();
+      showToast(`진행 단계을 「${next.key}」(으)로 바꿨어요`);
+    }
+
+    function toggleChecklistItem(planId, clId, checked) {
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) return;
+      const item = plan.checklist.find((c) => c.id === clId);
+      if (!item) return;
+      item.done = checked;
+      savePlans();
+      renderAll();
+    }
+
+    function requestDeletePlan(id) {
+      const plan = state.plans.find((p) => p.id === id);
+      if (!plan) return;
+
+      const siblings = plan.repeatGroupId
+        ? state.plans.filter((p) => p.repeatGroupId === plan.repeatGroupId)
+        : [];
+
+      if (siblings.length > 1) {
+        openConfirm({
+          title: "반복 일정 삭제",
+          message: `「${plan.title}」 (${formatKoreanShortDate(plan.date)})\n반복 일정이 ${siblings.length}건 연결되어 있어요. 어떻게 지울까요?`,
+          buttons: [
+            { label: "취소", className: "btn-modal-cancel" },
+            {
+              label: "이 일정만 삭제",
+              className: "btn-modal-danger",
+              onClick: () => {
+                state.plans = state.plans.filter((p) => p.id !== id);
+                savePlans();
+                closeDetailModal();
+                renderAll();
+                showToast("일정을 삭제했어요");
+              },
+            },
+            {
+              label: `반복 전체 삭제 (${siblings.length}건)`,
+              className: "btn-modal-danger",
+              onClick: () => {
+                state.plans = state.plans.filter((p) => p.repeatGroupId !== plan.repeatGroupId);
+                savePlans();
+                closeDetailModal();
+                renderAll();
+                showToast(`반복 일정 ${siblings.length}건을 삭제했어요`);
+              },
+            },
+          ],
+        });
+      } else {
+        openConfirm({
+          title: "작업을 삭제할까요?",
+          message: `「${plan.title}」 (${formatKoreanShortDate(plan.date)})\n삭제하면 되돌릴 수 없어요.`,
+          buttons: [
+            { label: "취소", className: "btn-modal-cancel" },
+            {
+              label: "삭제하기",
+              className: "btn-modal-danger",
+              onClick: () => {
+                state.plans = state.plans.filter((p) => p.id !== id);
+                savePlans();
+                closeDetailModal();
+                renderAll();
+                showToast("작업을 삭제했어요");
+              },
+            },
+          ],
+        });
+      }
+    }
+
+    /* ── Ad Mutations ── */
+    function toggleAdDone(id) {
+      const ad = state.ads.find((a) => a.id === id);
+      if (!ad) return;
+      ad.done = !ad.done;
+      saveAds();
+      renderAll();
+      showToast(ad.done ? "마감·요청을 완료했어요" : "마감·요청 완료를 되돌렸어요");
+    }
+
+    function requestDeleteAd(id) {
+      const ad = state.ads.find((a) => a.id === id);
+      if (!ad) return;
+      openConfirm({
+        title: "마감·요청 일정을 삭제할까요?",
+        message: `[${ad.client}] ${ad.title} (${formatKoreanShortDate(ad.date)})\n삭제하면 되돌릴 수 없어요.`,
+        buttons: [
+          { label: "취소", className: "btn-modal-cancel" },
+          {
+            label: "삭제하기",
+            className: "btn-modal-danger",
+            onClick: () => {
+              state.ads = state.ads.filter((a) => a.id !== id);
+              saveAds();
+              renderAll();
+              showToast("마감·요청 일정을 삭제했어요");
+            },
+          },
+        ],
+      });
+    }
+
+    /* ── Draft Checklist in Plan Form ── */
+    function renderDraftChecklist() {
+      const wrap = document.getElementById("draftChecklist");
+      if (state.draftChecklist.length === 0) {
+        wrap.innerHTML = "";
+        return;
+      }
+      wrap.innerHTML = state.draftChecklist
+        .map(
+          (item, idx) => `
+          <div class="cl-draft-item">
+            <span>☐ ${escapeHtml(item.text)}</span>
+            <button type="button" data-idx="${idx}" aria-label="항목 제거">×</button>
+          </div>
+        `
+        )
+        .join("");
+      wrap.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.draftChecklist.splice(Number(btn.dataset.idx), 1);
+          renderDraftChecklist();
+        });
+      });
+    }
+
+    function addDraftChecklistItem() {
+      const input = document.getElementById("planChecklistInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.draftChecklist.push({ id: makeId("cl"), text, done: false });
+      input.value = "";
+      renderDraftChecklist();
+      input.focus();
+    }
+
+    document.getElementById("btnAddDraftCl").addEventListener("click", addDraftChecklistItem);
+    document.getElementById("planChecklistInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addDraftChecklistItem();
+      }
+    });
+
+    /* ── Repeat Schedule UI & Generation ── */
+    function updateRepeatDescription() {
+      const mode = document.getElementById("planRepeat").value;
+      const box = document.getElementById("repeatOptionsBox");
+      const desc = document.getElementById("repeatDescText");
+      const dateStr = document.getElementById("planDate").value || getTodayStr();
+      const d = parseYMD(dateStr);
+      const dow = WEEKDAY_NAMES_SUN[d.getDay()];
+
+      if (mode === "none") {
+        box.classList.remove("show");
+        return;
+      }
+      box.classList.add("show");
+      if (mode === "weekly") desc.textContent = `매주 ${dow}요일마다`;
+      else if (mode === "biweekly") desc.textContent = `2주마다 ${dow}요일`;
+      else if (mode === "monthly") desc.textContent = `매월 ${d.getDate()}일마다`;
+    }
+
+    document.getElementById("planRepeat").addEventListener("change", updateRepeatDescription);
+    document.getElementById("planDate").addEventListener("change", updateRepeatDescription);
+
+    function generateRepeatDates(startDateStr, mode, countVal) {
+      const start = parseYMD(startDateStr);
+      if (mode === "none") return [startDateStr];
+
+      const dates = [];
+      if (countVal === "monthEnd") {
+        const monthEnd = new Date(start.getFullYear(), start.getMonth() + 1, 0);
+        let cur = new Date(start);
+        let guard = 0;
+        while (cur <= monthEnd && guard < 31) {
+          dates.push(formatYMD(cur));
+          if (mode === "weekly") cur = addDays(cur, 7);
+          else if (mode === "biweekly") cur = addDays(cur, 14);
+          else break;
+          guard++;
+        }
+        return dates;
+      }
+
+      const count = Math.max(1, Math.min(24, Number(countVal) || 4));
+      for (let i = 0; i < count; i++) {
+        let d;
+        if (mode === "weekly") d = addDays(start, i * 7);
+        else if (mode === "biweekly") d = addDays(start, i * 14);
+        else d = addMonthsClamped(start, i);
+        dates.push(formatYMD(d));
+      }
+      return dates;
+    }
+
+    /* ── Plan Form Submit ── */
+    document.getElementById("planForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById("planTitle");
+      const dateInput = document.getElementById("planDate");
+      const formatSelect = document.getElementById("planFormat");
+      const memoInput = document.getElementById("planMemo");
+      const repeatSelect = document.getElementById("planRepeat");
+      const repeatCountSelect = document.getElementById("planRepeatCount");
+
+      // If user typed something in checklist input without clicking +, include it automatically
+      const pendingCl = document.getElementById("planChecklistInput").value.trim();
+      if (pendingCl) {
+        state.draftChecklist.push({ id: makeId("cl"), text: pendingCl, done: false });
+        document.getElementById("planChecklistInput").value = "";
+      }
+
+      const title = titleInput.value.trim();
+      const date = dateInput.value.trim();
+      const format = formatSelect.value;
+      const memo = memoInput.value.trim();
+      const repeatMode = repeatSelect.value;
+
+      if (!title || !date) {
+        showToast("내용과 날짜를 적어주세요", true);
+        if (!title) titleInput.focus();
+        else dateInput.focus();
+        return;
+      }
+
+      const dates = generateRepeatDates(date, repeatMode, repeatCountSelect.value);
+      const isRecurring = dates.length > 1;
+      const repeatGroupId = isRecurring ? makeId("rg") : null;
+      const dObj = parseYMD(date);
+      const repeatLabel =
+        repeatMode === "weekly"
+          ? `매주 ${WEEKDAY_NAMES_SUN[dObj.getDay()]}`
+          : repeatMode === "biweekly"
+          ? `격주 ${WEEKDAY_NAMES_SUN[dObj.getDay()]}`
+          : repeatMode === "monthly"
+          ? `매월 ${dObj.getDate()}일`
+          : null;
+
+      dates.forEach((dt) => {
+        state.plans.push({
+          id: makeId("plan"),
+          title,
+          date: dt,
+          format,
+          stage: state.selectedStage,
+          memo,
+          checklist: state.draftChecklist.map((c) => ({ id: makeId("cl"), text: c.text, done: false })),
+          done: false,
+          repeatGroupId,
+          repeatLabel,
+          createdAt: Date.now(),
+        });
+      });
+
+      savePlans();
+
+      // Jump calendar to registered date's month if user registered in a different month
+      const targetD = parseYMD(date);
+      if (
+        state.viewMode === "month" &&
+        (targetD.getFullYear() !== state.cursorDate.getFullYear() ||
+          targetD.getMonth() !== state.cursorDate.getMonth())
+      ) {
+        state.cursorDate = new Date(targetD.getFullYear(), targetD.getMonth(), 1);
+      }
+
+      // Clear title, memo, checklist; KEEP date & format for fast consecutive input!
+      titleInput.value = "";
+      memoInput.value = "";
+      state.draftChecklist = [];
+      renderDraftChecklist();
+      repeatSelect.value = "none";
+      updateRepeatDescription();
+
+      renderAll();
+
+      if (isRecurring) {
+        showToast(`${formatKoreanShortDate(date)}부터 ${repeatLabel} ${dates.length}건 등록했어요`);
+      } else {
+        showToast(`${formatKoreanShortDate(date)}에 등록했어요`);
+      }
+      titleInput.focus();
+    });
+
+    /* ── Ad Form Submit ── */
+    document.getElementById("adForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const clientInput = document.getElementById("adClient");
+      const titleInput = document.getElementById("adTitle");
+      const dateInput = document.getElementById("adDate");
+      const formatSelect = document.getElementById("adFormat");
+      const memoInput = document.getElementById("adMemo");
+
+      const client = clientInput.value.trim();
+      const title = titleInput.value.trim();
+      const date = dateInput.value.trim();
+      const format = formatSelect.value;
+      const memo = memoInput.value.trim();
+
+      if (!client || !title || !date) {
+        showToast("요청자, 요청 내용, 마감일을 적어주세요", true);
+        return;
+      }
+
+      state.ads.push({
+        id: makeId("ad"),
+        client,
+        title,
+        date,
+        format,
+        memo,
+        done: false,
+        createdAt: Date.now(),
+      });
+
+      saveAds();
+
+      // Clear text inputs; keep date & format
+      clientInput.value = "";
+      titleInput.value = "";
+      memoInput.value = "";
+
+      renderAll();
+      showToast(`${formatKoreanShortDate(date)}에 마감·요청 일정을 저장했어요`);
+    });
+
+    /* ── Detail / Edit & Checklist Modal ── */
+    function openDetailModal(planId) {
+      const plan = state.plans.find((p) => p.id === planId);
+      if (!plan) return;
+
+      document.getElementById("detailId").value = plan.id;
+      document.getElementById("detailTitle").value = plan.title;
+      document.getElementById("detailDate").value = plan.date;
+      document.getElementById("detailFormat").value = plan.format;
+      document.getElementById("detailMemo").value = plan.memo;
+      document.getElementById("detailStart").value = plan.startAt;
+      document.getElementById("detailEnd").value = plan.endAt;
+      document.getElementById("detailMin").value = plan.workMin ?? "";
+      document.getElementById("detailRecord").innerHTML = [
+        plan.finalFile && `최종본 파일: ${escapeHtml(plan.finalFile)}`,
+        plan.folder && `작업 폴더: ${escapeHtml(plan.folder)}`,
+        plan.basis && `시간 근거: ${escapeHtml(plan.basis)} (30분 넘게 빈 시간은 제외한 추정값)`,
+      ].filter(Boolean).join("<br />");
+      document.getElementById("detailClInput").value = "";
+
+      state.detailStage = plan.stage;
+      state.detailChecklist = plan.checklist.map((c) => ({ ...c }));
+
+      renderStageSelector("detailStagePills", state.detailStage, selectDetailStage);
+
+      renderDetailChecklist();
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function closeDetailModal() {
+      document.getElementById("detailModal").classList.remove("open");
+    }
+
+    function renderDetailChecklist() {
+      const wrap = document.getElementById("detailClList");
+      if (state.detailChecklist.length === 0) {
+        wrap.innerHTML = `<div class="empty-state" style="padding:10px;">아직 없어요</div>`;
+        return;
+      }
+      wrap.innerHTML = "";
+      state.detailChecklist.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = "detail-cl-row";
+        row.innerHTML = `
+          <label class="detail-cl-label ${item.done ? "checked" : ""}">
+            <input type="checkbox" ${item.done ? "checked" : ""} />
+            <span>${escapeHtml(item.text)}</span>
+          </label>
+          <button type="button" class="btn-card-del" aria-label="항목 삭제">×</button>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => {
+          state.detailChecklist[idx].done = e.target.checked;
+          // Persist immediately so checking boxes feels instant
+          const id = document.getElementById("detailId").value;
+          const plan = state.plans.find((p) => p.id === id);
+          if (plan) {
+            plan.checklist = state.detailChecklist.map((c) => ({ ...c }));
+            savePlans();
+            renderAll();
+          }
+          renderDetailChecklist();
+        });
+        row.querySelector("button").addEventListener("click", () => {
+          state.detailChecklist.splice(idx, 1);
+          renderDetailChecklist();
+        });
+        wrap.appendChild(row);
+      });
+    }
+
+    function addDetailChecklistItem() {
+      const input = document.getElementById("detailClInput");
+      const text = input.value.trim();
+      if (!text) return;
+      state.detailChecklist.push({ id: makeId("cl"), text, done: false });
+      input.value = "";
+      renderDetailChecklist();
+      input.focus();
+    }
+
+    document.getElementById("btnDetailAddCl").addEventListener("click", addDetailChecklistItem);
+    document.getElementById("detailClInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addDetailChecklistItem();
+      }
+    });
+
+    document.getElementById("detailForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = document.getElementById("detailId").value;
+      const plan = state.plans.find((p) => p.id === id);
+      if (!plan) return;
+
+      const title = document.getElementById("detailTitle").value.trim();
+      const date = document.getElementById("detailDate").value.trim();
+      if (!title || !date) {
+        showToast("내용과 날짜를 적어주세요", true);
+        return;
+      }
+
+      const startAt = document.getElementById("detailStart").value;
+      const endAt = document.getElementById("detailEnd").value;
+      if (startAt && endAt && startAt > endAt) {
+        showToast("최종본 시각이 시작보다 빨라요", true);
+        return;
+      }
+
+      const pendingCl = document.getElementById("detailClInput").value.trim();
+      if (pendingCl) {
+        state.detailChecklist.push({ id: makeId("cl"), text: pendingCl, done: false });
+      }
+
+      plan.title = title;
+      plan.date = date;
+      plan.format = document.getElementById("detailFormat").value;
+      plan.stage = state.detailStage;
+      plan.memo = document.getElementById("detailMemo").value.trim();
+      plan.startAt = startAt.slice(0, 16);
+      plan.endAt = endAt.slice(0, 16);
+      const min = document.getElementById("detailMin").value;
+      plan.workMin = min === "" ? null : Math.max(0, Math.round(Number(min)));
+      plan.checklist = state.detailChecklist.map((c) => ({ ...c }));
+
+      savePlans();
+      closeDetailModal();
+      renderAll();
+      showToast("작업을 수정했어요");
+    });
+
+    document.getElementById("detailDeleteBtn").addEventListener("click", () => {
+      const id = document.getElementById("detailId").value;
+      requestDeletePlan(id);
+    });
+    document.getElementById("detailCloseBtn").addEventListener("click", closeDetailModal);
+    document.getElementById("detailCancelBtn").addEventListener("click", closeDetailModal);
+    document.getElementById("detailModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeDetailModal();
+    });
+
+    /* ── Owner Handle Edit Modal ── */
+    document.getElementById("ownerBadgeBtn").addEventListener("click", () => {
+      document.getElementById("ownerInput").value = state.ownerName;
+      document.getElementById("ownerModal").classList.add("open");
+      setTimeout(() => document.getElementById("ownerInput").focus(), 30);
+    });
+    function closeOwnerModal() {
+      document.getElementById("ownerModal").classList.remove("open");
+    }
+    document.getElementById("ownerCloseBtn").addEventListener("click", closeOwnerModal);
+    document.getElementById("ownerCancelBtn").addEventListener("click", closeOwnerModal);
+    document.getElementById("ownerModal").addEventListener("click", (e) => {
+      if (e.target === e.currentTarget) closeOwnerModal();
+    });
+    document.getElementById("ownerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = document.getElementById("ownerInput").value.trim();
+      if (!val) return;
+      state.ownerName = val;
+      persist();
+      renderIdentity();
+      closeOwnerModal();
+      showToast(`계정명을 ${val}으로 바꿨어요`);
+    });
+
+    /* ── Navigation & View Switching ── */
+    document.getElementById("btnPrev").addEventListener("click", () => {
+      if (state.viewMode === "month") {
+        state.cursorDate = new Date(state.cursorDate.getFullYear(), state.cursorDate.getMonth() - 1, 1);
+      } else {
+        state.cursorDate = addDays(state.cursorDate, -7);
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnNext").addEventListener("click", () => {
+      if (state.viewMode === "month") {
+        state.cursorDate = new Date(state.cursorDate.getFullYear(), state.cursorDate.getMonth() + 1, 1);
+      } else {
+        state.cursorDate = addDays(state.cursorDate, 7);
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnToday").addEventListener("click", () => {
+      state.cursorDate = new Date();
+      renderAll();
+      showToast("오늘로 이동했어요");
+    });
+
+    document.getElementById("btnViewMonth").addEventListener("click", () => {
+      if (state.viewMode === "month") return;
+      state.viewMode = "month";
+      renderAll();
+    });
+
+    document.getElementById("btnViewWeek").addEventListener("click", () => {
+      if (state.viewMode === "week") return;
+      state.viewMode = "week";
+      renderAll();
+    });
+
+    /* ── Reschedule Toggle ── */
+    document.getElementById("kpiOverdueBtn").addEventListener("click", () => {
+      state.rescheduleOpen = !state.rescheduleOpen;
+      renderKPI();
+      renderReschedulePanel();
+      if (state.rescheduleOpen) {
+        document.getElementById("reschedulePanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+
+    document.getElementById("btnCloseReschedule").addEventListener("click", () => {
+      state.rescheduleOpen = false;
+      renderKPI();
+      renderReschedulePanel();
+    });
+
+    /* ── Bonus #1: JSON Backup Export & Import ── */
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const payload = {
+        name: state.serviceName,
+        owner: state.ownerName,
+        exportedAt: new Date().toISOString(),
+        version: 2,
+        plans: state.plans,
+        ads: state.ads,
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `업무캘린더_백업_${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("JSON 백업 파일을 저장했어요");
+    });
+
+    document.getElementById("btnImportJson").addEventListener("click", () => {
+      document.getElementById("jsonFileInput").value = "";
+      document.getElementById("jsonFileInput").click();
+    });
+
+    document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || (!Array.isArray(parsed.plans) && !Array.isArray(parsed.ads))) {
+            showToast("올바른 백업 JSON 파일이 아니에요", true);
+            return;
+          }
+          const incomingPlans = Array.isArray(parsed.plans) ? parsed.plans.map(normalizePlan) : [];
+          const incomingAds = Array.isArray(parsed.ads) ? parsed.ads.map(normalizeAd) : [];
+
+          openConfirm({
+            title: "JSON 백업 불러오기",
+            message: `작업 ${incomingPlans.length}건, 마감·요청 일정 ${incomingAds.length}건이 들어 있어요.\n어떻게 불러올까요?`,
+            buttons: [
+              { label: "취소", className: "btn-modal-cancel" },
+              {
+                label: "기존 내용에 합치기",
+                className: "btn-modal-primary",
+                onClick: () => {
+                  const existingPlanIds = new Set(state.plans.map((p) => p.id));
+                  const existingAdIds = new Set(state.ads.map((a) => a.id));
+                  incomingPlans.forEach((p) => {
+                    if (!existingPlanIds.has(p.id)) state.plans.push(p);
+                  });
+                  incomingAds.forEach((a) => {
+                    if (!existingAdIds.has(a.id)) state.ads.push(a);
+                  });
+                  savePlans();
+                  saveAds();
+                  renderAll();
+                  showToast("백업 내용을 합쳐서 불러왔어요");
+                },
+              },
+              {
+                label: "덮어쓰기",
+                className: "btn-modal-danger",
+                onClick: () => {
+                  state.plans = incomingPlans;
+                  state.ads = incomingAds;
+                  savePlans();
+                  saveAds();
+                  renderAll();
+                  showToast("백업 파일로 복원했어요");
+                },
+              },
+            ],
+          });
+        } catch (err) {
+          showToast("JSON 파일을 읽지 못했어요", true);
+        }
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    /* ── Bonus #6: Export Calendar to PNG Image (Pure Canvas 2D, Zero External Libs) ── */
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function clipText(ctx, text, maxWidth) {
+      if (ctx.measureText(text).width <= maxWidth) return text;
+      let t = text;
+      while (t.length > 0 && ctx.measureText(t + "…").width > maxWidth) {
+        t = t.slice(0, -1);
+      }
+      return t + "…";
+    }
+
+    function exportCalendarImage() {
+      const days = getCalendarDays();
+      const rows = Math.ceil(days.length / 7);
+      const todayStr = getTodayStr();
+      const { m, ym } = getViewedYearMonth();
+
+      // Calculate dynamic cell height based on max cards per row
+      const plansByDate = {};
+      state.plans.forEach((p) => {
+        (plansByDate[p.date] ||= []).push(p);
+      });
+      const adsByDate = {};
+      state.ads.forEach((a) => {
+        (adsByDate[a.date] ||= []).push(a);
+      });
+
+      const cardH = 44;
+      const cardGap = 6;
+      const cellPadTop = 30;
+      const cellPadBottom = 10;
+
+      const rowHeights = [];
+      for (let r = 0; r < rows; r++) {
+        let maxItems = 0;
+        for (let c = 0; c < 7; c++) {
+          const d = days[r * 7 + c];
+          const cnt = (plansByDate[d.ymd]?.length || 0) + (adsByDate[d.ymd]?.length || 0);
+          if (cnt > maxItems) maxItems = cnt;
+        }
+        const minH = state.viewMode === "week" ? 240 : 126;
+        const needed = cellPadTop + maxItems * (cardH + cardGap) + cellPadBottom;
+        rowHeights.push(Math.max(minH, needed));
+      }
+
+      const W = 1400;
+      const padX = 36;
+      const headerH = 112;
+      const weekdayH = 34;
+      const colGap = 10;
+      const rowGap = 10;
+      const gridW = W - padX * 2;
+      const colW = (gridW - colGap * 6) / 7;
+      const totalGridH = rowHeights.reduce((acc, h) => acc + h, 0) + rowGap * (rows - 1);
+      const footerH = 42;
+      const H = headerH + weekdayH + totalGridH + footerH + 24;
+
+      const dpr = 2;
+      const canvas = document.createElement("canvas");
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const fontStack = '"Pretendard Variable", Pretendard, "Malgun Gothic", "Apple SD Gothic Neo", sans-serif';
+
+      // Background
+      ctx.fillStyle = CONFIG.BG;
+      ctx.fillRect(0, 0, W, H);
+
+      // Soft pink top accent band
+      const grad = ctx.createLinearGradient(0, 0, W, 140);
+      grad.addColorStop(0, "rgba(240, 140, 174, 0.14)");
+      grad.addColorStop(1, "rgba(255, 248, 250, 0)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, 160);
+
+      // Title & Owner
+      ctx.fillStyle = CONFIG.ACCENT;
+      ctx.beginPath();
+      ctx.arc(padX + 7, 44, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#2c2226";
+      ctx.font = `800 24px ${fontStack}`;
+      const periodTitle = document.getElementById("calTitle").textContent;
+      ctx.fillText(`${state.serviceName} · ${periodTitle}`, padX + 22, 52);
+
+      // Owner pill on right
+      ctx.font = `700 13px ${fontStack}`;
+      const ownerW = ctx.measureText(state.ownerName).width + 22;
+      drawRoundRect(ctx, W - padX - ownerW, 30, ownerW, 28, 14);
+      ctx.fillStyle = "#fdeff4";
+      ctx.fill();
+      ctx.strokeStyle = "#f7c7d8";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = "#be4b74";
+      ctx.fillText(state.ownerName, W - padX - ownerW + 11, 49);
+
+      // Summary stats line
+      const monthPlans = state.plans.filter((p) => p.date.startsWith(ym));
+      const monthAds = state.ads.filter((a) => a.date.startsWith(ym));
+      const doneCnt = monthPlans.filter((p) => p.done).length;
+      const overdueCnt = monthPlans.filter(isOverduePlan).length;
+
+      const fmtBreakdown = CONFIG.FORMATS.filter((f) => monthPlans.some((p) => p.format === f)).map((f) => `${f} ${monthPlans.filter((p) => p.format === f).length}`).join(" · ");
+      ctx.font = `600 13.5px ${fontStack}`;
+      ctx.fillStyle = "#6f5d65";
+      ctx.fillText(
+        `${m}월 요약   작업 ${monthPlans.length}  ·  마감·요청 ${monthAds.length}  ·  작업 완료 ${doneCnt}  ·  다시 배치 ${overdueCnt}    |    ${fmtBreakdown}`,
+        padX,
+        88
+      );
+
+      // Weekday headers
+      const weekdayOrder =
+        CONFIG.WEEK_START === "월"
+          ? ["월", "화", "수", "목", "금", "토", "일"]
+          : ["일", "월", "화", "수", "목", "금", "토"];
+
+      const weekdayY = headerH;
+      ctx.font = `700 13px ${fontStack}`;
+      weekdayOrder.forEach((w, idx) => {
+        const cx = padX + idx * (colW + colGap) + colW / 2;
+        ctx.fillStyle = w === "일" ? "#e54d63" : w === "토" ? "#4d6bc9" : "#6f5d65";
+        ctx.textAlign = "center";
+        ctx.fillText(w, cx, weekdayY + 20);
+      });
+      ctx.textAlign = "left";
+
+      // Draw cells
+      let curY = headerH + weekdayH;
+      for (let r = 0; r < rows; r++) {
+        const rowH = rowHeights[r];
+        for (let c = 0; c < 7; c++) {
+          const idx = r * 7 + c;
+          const d = days[idx];
+          const x = padX + c * (colW + colGap);
+          const y = curY;
+          const isToday = d.ymd === todayStr;
+          const dow = d.dateObj.getDay();
+
+          drawRoundRect(ctx, x, y, colW, rowH, 12);
+          ctx.fillStyle = !d.inCurrentMonth && state.viewMode === "month" ? "#fcf8f9" : isToday ? "#fff4f8" : "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = isToday ? 2 : 1;
+          ctx.strokeStyle = isToday ? CONFIG.ACCENT : "#f1dfe6";
+          ctx.stroke();
+
+          // Day number
+          ctx.globalAlpha = !d.inCurrentMonth && state.viewMode === "month" ? 0.5 : 1;
+          ctx.font = `800 13px ${fontStack}`;
+          ctx.fillStyle = dow === 0 ? "#e54d63" : dow === 6 ? "#4d6bc9" : "#2c2226";
+          const dayText =
+            state.viewMode === "week"
+              ? `${d.dateObj.getMonth() + 1}/${d.dateObj.getDate()}`
+              : `${d.dateObj.getDate()}`;
+          ctx.fillText(dayText, x + 10, y + 21);
+
+          if (isToday) {
+            drawRoundRect(ctx, x + colW - 42, y + 8, 34, 17, 8);
+            ctx.fillStyle = CONFIG.ACCENT;
+            ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `700 10px ${fontStack}`;
+            ctx.textAlign = "center";
+            ctx.fillText("오늘", x + colW - 25, y + 20);
+            ctx.textAlign = "left";
+          }
+
+          // Cards
+          let cy = y + cellPadTop;
+          const dayPlans = plansByDate[d.ymd] || [];
+          const dayAds = adsByDate[d.ymd] || [];
+
+          dayPlans.forEach((p) => {
+            const overdue = isOverduePlan(p);
+            const fmtSt = getFormatStyle(p.format);
+            const stg = getStageInfo(p.stage);
+
+            drawRoundRect(ctx, x + 7, cy, colW - 14, cardH, 8);
+            ctx.fillStyle = p.done ? "#edfbf3" : overdue ? "#fff7f8" : "#ffffff";
+            ctx.fill();
+            ctx.lineWidth = overdue ? 1.5 : 1;
+            ctx.strokeStyle = p.done ? "#b6e7cd" : overdue ? "#e54d63" : "#f1dfe6";
+            ctx.stroke();
+
+            // Format pill
+            ctx.font = `700 9.5px ${fontStack}`;
+            const fmtW = ctx.measureText(p.format).width + 10;
+            drawRoundRect(ctx, x + 13, cy + 6, fmtW, 15, 4);
+            ctx.fillStyle = fmtSt.bg;
+            ctx.fill();
+            ctx.fillStyle = fmtSt.fg;
+            ctx.fillText(p.format, x + 18, cy + 17);
+
+            // Stage pill
+            const stgW = ctx.measureText(p.stage).width + 12;
+            drawRoundRect(ctx, x + 17 + fmtW, cy + 6, stgW, 15, 7);
+            ctx.fillStyle = stg.bg;
+            ctx.fill();
+            ctx.fillStyle = stg.fg;
+            ctx.fillText(p.stage, x + 23 + fmtW, cy + 17);
+
+            if (p.done) {
+              ctx.fillStyle = "#1b7a4e";
+              ctx.font = `700 9.5px ${fontStack}`;
+              ctx.textAlign = "right";
+              ctx.fillText("완료", x + colW - 13, cy + 17);
+              ctx.textAlign = "left";
+            }
+
+            // Title
+            ctx.font = `700 11.5px ${fontStack}`;
+            ctx.fillStyle = p.done ? "#1b7a4e" : "#2c2226";
+            ctx.fillText(clipText(ctx, p.title, colW - 28), x + 13, cy + 35);
+
+            cy += cardH + cardGap;
+          });
+
+          dayAds.forEach((a) => {
+            drawRoundRect(ctx, x + 7, cy, colW - 14, cardH, 8);
+            ctx.fillStyle = a.done ? "#faf6f2" : "#fff5ea";
+            ctx.fill();
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = "#fad6b0";
+            ctx.stroke();
+
+            ctx.font = `700 9.5px ${fontStack}`;
+            const tag = `마감·요청 · ${a.format}`;
+            const tagW = ctx.measureText(tag).width + 10;
+            drawRoundRect(ctx, x + 13, cy + 6, tagW, 15, 4);
+            ctx.fillStyle = "#ffe4c4";
+            ctx.fill();
+            ctx.fillStyle = "#b85d0b";
+            ctx.fillText(tag, x + 18, cy + 17);
+
+            ctx.font = `700 11.5px ${fontStack}`;
+            ctx.fillStyle = a.done ? "#8f7d70" : "#2c2226";
+            ctx.fillText(clipText(ctx, `[${a.client}] ${a.title}`, colW - 28), x + 13, cy + 35);
+
+            cy += cardH + cardGap;
+          });
+
+          ctx.globalAlpha = 1;
+        }
+        curY += rowH + rowGap;
+      }
+
+      // Footer
+      ctx.font = `500 11.5px ${fontStack}`;
+      ctx.fillStyle = "#a38f98";
+      ctx.fillText(`저장 일시: ${getTodayStr()}`, padX, H - 18);
+
+      // Download PNG
+      const link = document.createElement("a");
+      link.download = `업무캘린더_${ym}_${state.viewMode === "week" ? "주간" : "월간"}.png`;
+      link.href = canvas.toDataURL("image/png");
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("달력을 이미지(PNG)로 저장했어요 🖼️");
+    }
+
+    document.getElementById("btnExportImg").addEventListener("click", exportCalendarImage);
+
+    /* ── Keyboard Escape closes modals ── */
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeConfirm();
+        closeDetailModal();
+        closeOwnerModal();
+        closeGhModal();
+      }
+    });
+
+    /* ── 이중 저장: GitHub(원본) + HTML 파일(백업) ── */
+    const ghChip = document.getElementById("ghChip");
+    const fileChip = document.getElementById("fileChip");
+    const fileSupported = location.protocol === "file:" && "showOpenFilePicker" in window;
+    const DATA_OPEN = "<script type=\"application/json\" id=\"calendar-data\">";
+    const DATA_CLOSE = "</" + "script>";
+    let fileHandle = null;
+    let memToken = "";
+
+    function setChip(chip, s, text) {
+      chip.dataset.s = s;
+      chip.textContent = text;
+    }
+
+    function nowHM() {
+      const d = new Date();
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    }
+
+    function getToken() {
+      return (storageAvailable && localStorage.getItem(STORAGE_KEYS.TOKEN)) || memToken;
+    }
+
+    function fail(kind, message) {
+      return Object.assign(new Error(message || kind), { kind });
+    }
+
+    /* GitHub */
+    const ghStore = {
+      key: "gh",
+      label: "GitHub",
+      async api(method, body) {
+        let res;
+        try {
+          res = await fetch(`https://api.github.com/repos/${CONFIG.DATA_REPO}/contents/${CONFIG.DATA_PATH}`, {
+            method,
+            cache: "no-store",
+            headers: { Authorization: `Bearer ${getToken()}`, Accept: "application/vnd.github+json" },
+            body: body && JSON.stringify(body),
+          });
+        } catch (e) {
+          throw fail("offline");
+        }
+        if (res.status === 401) throw fail("auth");
+        if (res.status === 403 || res.status === 404) throw fail("access");
+        if (res.status === 409 || res.status === 422) throw fail("changed");
+        if (!res.ok) throw fail("http", String(res.status));
+        return res.json();
+      },
+      async read() {
+        const j = await this.api("GET");
+        const bytes = Uint8Array.from(atob(j.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+        let doc = null;
+        try { doc = JSON.parse(new TextDecoder().decode(bytes)); } catch (e) {}
+        if (!isDoc(doc)) throw fail("broken");
+        return { doc, ref: j.sha };
+      },
+      async write(doc, sha) {
+        let bin = "";
+        new TextEncoder().encode(JSON.stringify(doc, null, 1)).forEach((b) => (bin += String.fromCharCode(b)));
+        await this.api("PUT", { message: `일정 저장 ${doc.savedAt}`, content: btoa(bin), sha });
+      },
+    };
+
+    /* HTML 파일 */
+    function splitDataBlock(html) {
+      const i = html.indexOf(DATA_OPEN);
+      const j = i < 0 ? -1 : html.indexOf(DATA_CLOSE, i);
+      if (j < 0) throw fail("notfile");
+      const start = i + DATA_OPEN.length;
+      return { head: html.slice(0, start), json: html.slice(start, j), tail: html.slice(j) };
+    }
+
+    const fileStore = {
+      key: "file",
+      label: "HTML 파일",
+      async read() {
+        let html;
+        try {
+          html = await (await fileHandle.getFile()).text();
+        } catch (e) {
+          throw fail("fileio");
+        }
+        const parts = splitDataBlock(html);
+        let doc = null;
+        try { doc = JSON.parse(parts.json); } catch (e) { throw fail("broken"); }
+        return { doc: isDoc(doc) ? doc : null, ref: parts };
+      },
+      async write(doc, parts) {
+        const json = JSON.stringify(doc).replace(/</g, "\\u003c");
+        try {
+          const w = await fileHandle.createWritable();
+          await w.write(parts.head + json + parts.tail);
+          await w.close();
+        } catch (e) {
+          throw fail("fileio");
+        }
+      },
+    };
+
+    /* 저장소 1곳과 맞추기. 반환: true면 화면 내용이 저장소 것으로 바뀜 */
+    async function reconcile(store) {
+      const { doc: remote, ref } = await store.read();
+      const base = sync.base[store.key];
+      const r = remote ? remote.savedAt : "";
+      const mine = sync.savedAt;
+      const done = (at) => { sync.base[store.key] = at; writeCache(); };
+
+      if (r && r === mine) { done(r); return false; }
+      const remoteChanged = r && r !== base;
+      const mineChanged = mine && mine !== base;
+
+      // 저장소가 바뀌었어도 더 오래된 내용이면 자동으로 되돌리지 않고 묻는다
+      if (remoteChanged && !mineChanged && r > mine) return takeRemote(store, remote);
+      if (remoteChanged) {
+        const pick = await askConflict(store, remote);
+        if (pick === "remote") return takeRemote(store, remote);
+        if (pick !== "mine") throw fail("conflict");
+      }
+      if (!mine) return false;
+      const doc = JSON.parse(JSON.stringify(currentDoc()));
+      await store.write(doc, ref);
+      done(doc.savedAt);
+      return false;
+    }
+
+    function takeRemote(store, remote) {
+      adoptDoc(remote);
+      sync.base[store.key] = remote.savedAt;
+      writeCache();
+      closeDetailModal();
+      renderIdentity();
+      renderAll();
+      return true;
+    }
+
+    function askConflict(store, remote) {
+      return new Promise((resolve) => {
+        const when = (iso) => new Date(iso).toLocaleString("ko-KR", { dateStyle: "short", timeStyle: "short" });
+        const modal = document.getElementById("confirmModal");
+        let picked = "";
+        openConfirm({
+          title: "서로 다른 일정이 있어요",
+          message: `이 화면: ${when(sync.savedAt)} · 작업 ${state.plans.length}건\n${store.label}: ${when(remote.savedAt)} · 작업 ${remote.plans.length}건\n\n고르지 않은 쪽의 변경 내용은 덮어써요.`,
+          buttons: [
+            { label: "나중에", className: "btn-modal-cancel" },
+            { label: `${store.label} 내용 사용`, className: "btn-modal-primary", onClick: () => (picked = "remote") },
+            { label: "이 화면 내용 사용", className: "btn-modal-primary", onClick: () => (picked = "mine") },
+          ],
+        });
+        const ob = new MutationObserver(() => {
+          if (modal.classList.contains("open")) return;
+          ob.disconnect();
+          setTimeout(() => resolve(picked), 0);
+        });
+        ob.observe(modal, { attributes: true, attributeFilter: ["class"] });
+      });
+    }
+
+    const ERROR_TEXT = {
+      offline: ["warn", "오프라인 · 연결되면 저장"],
+      auth: ["err", "토큰 만료 · 다시 연결"],
+      access: ["err", "저장소 권한 확인 필요"],
+      conflict: ["warn", "내용이 달라 저장 보류"],
+      changed: ["warn", "다른 곳에서 수정됨 · 눌러서 다시 시도"],
+      broken: ["err", "일정 데이터가 손상됨"],
+      notfile: ["err", "업무일지 파일이 아님"],
+      fileio: ["err", "파일 저장 실패 · 눌러서 다시 시도"],
+    };
+    const chipError = { gh: "", file: "" };
+
+    async function syncOne(store, chip, okText) {
+      setChip(chip, "busy", `${store.label} 저장 중…`);
+      try {
+        let changed;
+        try {
+          changed = await reconcile(store);
+        } catch (e) {
+          if (e.kind !== "changed") throw e;
+          changed = await reconcile(store); // 읽고 쓰는 사이 바뀐 경우 한 번 더 비교
+        }
+        chipError[store.key] = "";
+        setChip(chip, "ok", `${okText} ${nowHM()}`);
+        return changed;
+      } catch (e) {
+        chipError[store.key] = e.kind || "error";
+        const [s, t] = ERROR_TEXT[e.kind] || ["err", "저장 실패 · 눌러서 다시 시도"];
+        setChip(chip, s, `${store.label} ${t}`);
+        if (!e.kind) console.error(e);
+        return false;
+      }
+    }
+
+    async function fileReady() {
+      return Boolean(fileHandle) && (await fileHandle.queryPermission({ mode: "readwrite" })) === "granted";
+    }
+
+    let syncTimer = null;
+    let syncRunning = false;
+    let syncAgain = false;
+
+    function scheduleSync(ms) {
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(runSync, ms);
+    }
+
+    async function runSync() {
+      if (syncRunning) { syncAgain = true; return; }
+      syncRunning = true;
+      try {
+        do {
+          syncAgain = false;
+          const before = sync.savedAt;
+          if (getToken()) await syncOne(ghStore, ghChip, "GitHub 저장됨");
+          else setChip(ghChip, "warn", "GitHub 연결 필요");
+          if (fileSupported) {
+            if (await fileReady()) {
+              // 파일 쪽이 더 최신이면 화면이 바뀌므로 GitHub에도 다시 보낸다
+              if ((await syncOne(fileStore, fileChip, "파일 백업됨")) && getToken()) syncAgain = true;
+            } else setChip(fileChip, "warn", fileHandle ? "파일 저장 허용하기" : "파일 연결 필요");
+          }
+          if (sync.savedAt !== before && chipError.gh !== "conflict" && chipError.file !== "conflict") syncAgain = true;
+        } while (syncAgain);
+      } finally {
+        syncRunning = false;
+      }
+    }
+
+    /* 파일 핸들 기억 (IndexedDB) */
+    function handleDb(mode, fn) {
+      return new Promise((resolve, reject) => {
+        const open = indexedDB.open("work-calendar", 1);
+        open.onupgradeneeded = () => open.result.createObjectStore("kv");
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const tx = open.result.transaction("kv", mode);
+          const req = fn(tx.objectStore("kv"));
+          tx.oncomplete = () => { open.result.close(); resolve(req.result); };
+          tx.onerror = () => reject(tx.error);
+        };
+      });
+    }
+
+    async function connectFile() {
+      try {
+        if (!fileHandle || chipError.file === "notfile") {
+          const [h] = await window.showOpenFilePicker({ types: [{ description: "업무일지 HTML", accept: { "text/html": [".html"] } }] });
+          splitDataBlock(await (await h.getFile()).text());
+          fileHandle = h;
+          await handleDb("readwrite", (s) => s.put(h, "file")).catch(() => {});
+        }
+        if ((await fileHandle.requestPermission({ mode: "readwrite" })) !== "granted") {
+          showToast("파일 저장을 허용해야 백업돼요", true);
+        }
+        runSync();
+      } catch (e) {
+        if (e.name === "AbortError") return;
+        showToast(e.kind === "notfile" ? "업무일지 HTML 파일을 골라주세요" : "파일을 열지 못했어요", true);
+      }
+    }
+
+    fileChip.addEventListener("click", connectFile);
+    ghChip.addEventListener("click", () => {
+      if (getToken() && !["", "auth", "access"].includes(chipError.gh)) runSync();
+      else openGhModal();
+    });
+
+    function openGhModal() {
+      document.getElementById("ghRepoName").textContent = CONFIG.DATA_REPO.split("/")[1];
+      document.getElementById("ghToken").value = "";
+      document.getElementById("ghDisconnectBtn").hidden = !getToken();
+      document.getElementById("ghModal").classList.add("open");
+    }
+    function closeGhModal() {
+      document.getElementById("ghModal").classList.remove("open");
+    }
+    document.getElementById("ghCloseBtn").addEventListener("click", closeGhModal);
+    document.getElementById("ghForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const token = document.getElementById("ghToken").value.trim();
+      if (!token) return;
+      memToken = token;
+      if (storageAvailable) localStorage.setItem(STORAGE_KEYS.TOKEN, token);
+      closeGhModal();
+      runSync();
+    });
+    document.getElementById("ghDisconnectBtn").addEventListener("click", () => {
+      memToken = "";
+      if (storageAvailable) localStorage.removeItem(STORAGE_KEYS.TOKEN);
+      chipError.gh = "";
+      closeGhModal();
+      runSync();
+      showToast("이 기기에서 GitHub 연결을 해제했어요");
+    });
+
+    window.addEventListener("online", () => scheduleSync(0));
+    document.addEventListener("visibilitychange", () => {
+      // 나중에(충돌 보류)를 골랐으면 창을 오갈 때마다 다시 묻지 않는다
+      if (!document.hidden && chipError.gh !== "conflict" && chipError.file !== "conflict") scheduleSync(300);
+    });
+    window.addEventListener("storage", (e) => {
+      if (e.key !== STORAGE_KEYS.CACHE) return;
+      const c = readCache();
+      if (!c || c.doc.savedAt === sync.savedAt) return;
+      adoptDoc(c.doc);
+      sync.base = c.base;
+      renderIdentity();
+      renderAll();
+    });
+
+    /* ── Boot ── */
+    (async function init() {
+      if (!storageAvailable) document.getElementById("storageBanner").classList.add("show");
+      if (window.innerWidth <= 720) state.viewMode = "week";
+      applyConfig();
+
+      const cache = readCache();
+      if (cache) {
+        adoptDoc(cache.doc);
+        Object.assign(sync.base, cache.base);
+      }
+      let embedded = null;
+      try { embedded = JSON.parse(document.getElementById("calendar-data").textContent); } catch (e) {}
+      if (isDoc(embedded) && embedded.savedAt !== sync.savedAt) {
+        const fileChanged = embedded.savedAt !== sync.base.file;
+        const mineChanged = sync.savedAt && sync.savedAt !== sync.base.file;
+        // 파일만 바뀜 → 파일 사용. 둘 다 바뀜 → 파일 연결 뒤 reconcile에서 묻고, 그 전에는 화면 사본 유지
+        if (fileChanged && !mineChanged && embedded.savedAt > sync.savedAt) {
+          adoptDoc(embedded);
+          if (!sync.base.gh) sync.base.gh = embedded.savedAt;
+          sync.base.file = embedded.savedAt;
+          writeCache();
+        }
+      }
+      renderIdentity();
+      renderAll();
+
+      fileChip.hidden = !fileSupported;
+      if (fileSupported) fileHandle = (await handleDb("readonly", (s) => s.get("file")).catch(() => null)) || null;
+      runSync();
+    })();
+  </script>
+</body>
+</html>
