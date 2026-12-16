@@ -1761,7 +1761,7 @@
       <div class="kpi-card kpi-done">
         <div class="kpi-meta">
           <span class="kpi-label">작업 완료</span>
-          <span class="kpi-sub">직접 완료 체크</span>
+          <span class="kpi-sub">직접·자동 완료</span>
         </div>
         <span class="kpi-value" id="kpiDoneCount">0</span>
       </div>
@@ -2430,6 +2430,10 @@
         finalFile: String(p.finalFile || ""),
         folder: String(p.folder || ""),
         tool: String(p.tool || ""),
+        syncedTitle: String(p.syncedTitle || ""),
+        autoDone: Boolean(p.autoDone),
+        autoDoneAt: String(p.autoDoneAt || ""),
+        autoDoneLock: Boolean(p.autoDoneLock),
         createdAt: p.createdAt || Date.now(),
       };
     }
@@ -3220,6 +3224,8 @@
       if (!plan) return;
       plan.done = !plan.done;
       plan.stage = plan.done ? DONE_STAGE : "수정";
+      plan.autoDone = false;
+      plan.autoDoneLock = !plan.done;
       savePlans();
       renderAll();
       showToast(plan.done ? "작업 완료로 표시했어요 🎉" : "작업 완료를 되돌렸어요");
@@ -3232,6 +3238,8 @@
       const next = STAGES[(idx + 1) % STAGES.length];
       plan.stage = next.key;
       plan.done = next.key === DONE_STAGE;
+      plan.autoDone = false;
+      plan.autoDoneLock = !plan.done;
       savePlans();
       renderAll();
       showToast(`진행 단계을 「${next.key}」(으)로 바꿨어요`);
@@ -3584,6 +3592,7 @@
       document.getElementById("detailDoneBtn").textContent = plan.done ? "완료 취소" : "작업 완료";
       document.getElementById("detailRecord").innerHTML = [
         plan.basis && `기록 출처: ${escapeHtml(plan.basis)}`,
+        plan.autoDone && `자동 완료: ${escapeHtml(plan.autoDoneAt || plan.endAt || "")} (무피드백 자동 완료)`,
         plan.finalFile && `관련 파일: ${escapeHtml(plan.finalFile)}`,
         plan.folder && `작업 폴더: ${escapeHtml(plan.folder)}`,
       ].filter(Boolean).join("<br />");
@@ -3684,10 +3693,17 @@
 
       plan.title = title;
       plan.date = date;
+      const wasDone = Boolean(plan.done);
       plan.format = document.getElementById("detailFormat").value;
       plan.tool = document.getElementById("detailTool").value;
       plan.stage = state.detailStage;
       plan.done = plan.stage === DONE_STAGE;
+      if (wasDone && !plan.done) {
+        plan.autoDone = false;
+        plan.autoDoneLock = true;
+      } else if (plan.done) {
+        plan.autoDoneLock = false;
+      }
       plan.memo = document.getElementById("detailMemo").value.trim();
       plan.startAt = startAt.slice(0, 16);
       plan.endAt = endAt.slice(0, 16);
@@ -4496,11 +4512,55 @@
       if (isDoc(embedded) && embedded.savedAt !== sync.savedAt) {
         const fileChanged = embedded.savedAt !== sync.base.file;
         const mineChanged = sync.savedAt && sync.savedAt !== sync.base.file;
-        // 파일만 바뀜 → 파일 사용. 둘 다 바뀜 → 파일 연결 뒤 reconcile에서 묻고, 그 전에는 화면 사본 유지
+        // 파일만 바뀜 → 파일 사용. 둘 다 바뀜 → 사용자 수정은 보존하고 최신 자동연동 세션만 스마트 병합
         if (fileChanged && !mineChanged && embedded.savedAt > sync.savedAt) {
           adoptDoc(embedded);
           if (!sync.base.gh) sync.base.gh = embedded.savedAt;
           sync.base.file = embedded.savedAt;
+          writeCache();
+        } else if (fileChanged && embedded.savedAt > (sync.base.file || "")) {
+          const dismissed = new Set(state.dismissedIds || []);
+          const byId = new Map(state.plans.map((p) => [p.id, p]));
+          let merged = false;
+          (embedded.plans || []).forEach((raw) => {
+            const np = normalizePlan(raw);
+            if (!np.id || dismissed.has(np.id)) return;
+            const cur = byId.get(np.id);
+            if (!cur) {
+              state.plans.push(np);
+              byId.set(np.id, np);
+              merged = true;
+            } else if (String(np.id).startsWith("sess_")) {
+              if (np.endAt && np.endAt > (cur.endAt || "")) {
+                const prevDate = (cur.endAt || "").slice(0, 10);
+                cur.endAt = np.endAt;
+                if (cur.date === prevDate) cur.date = np.date;
+                if (np.workMin) cur.workMin = np.workMin;
+                merged = true;
+              }
+              if (np.memo && (!cur.memo || cur.memo.startsWith("[자동정리]")) && cur.memo !== np.memo) {
+                cur.memo = np.memo;
+                merged = true;
+              }
+              if (np.title && cur.syncedTitle && cur.title === cur.syncedTitle && np.title !== cur.title) {
+                cur.title = np.title;
+                cur.syncedTitle = np.title;
+                merged = true;
+              }
+              if (!cur.autoDoneLock && !cur.done && np.done && np.autoDone) {
+                cur.done = true;
+                cur.stage = DONE_STAGE;
+                cur.autoDone = true;
+                cur.autoDoneAt = np.autoDoneAt;
+                merged = true;
+              }
+            }
+          });
+          if (merged) {
+            state.plans.sort((a, b) => (a.date || "").localeCompare(b.date || "") || (a.startAt || a.endAt || "").localeCompare(b.startAt || b.endAt || ""));
+          }
+          sync.base.file = embedded.savedAt;
+          if (embedded.savedAt > sync.savedAt) sync.savedAt = embedded.savedAt;
           writeCache();
         }
       }
@@ -4510,6 +4570,11 @@
       fileChip.hidden = !fileSupported;
       if (fileSupported) fileHandle = (await handleDb("readonly", (s) => s.get("file")).catch(() => null)) || null;
       runSync();
+      setInterval(() => {
+        if (!document.hidden && getToken() && chipError.gh !== "conflict" && chipError.file !== "conflict") {
+          runSync();
+        }
+      }, 120000);
     })();
   </script>
 </body>
